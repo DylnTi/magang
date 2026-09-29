@@ -15,6 +15,14 @@ public class CropData : ScriptableObject
     public string seedName;
     public string harvestName;
 
+    [Header("Ekonomi")]
+    [Min(1)] public int sellPrice = 10;
+    [Min(0)] public int seedPrice = 5;
+    [Min(0)] public int unlockPrice = 100;
+
+    [Header("Dampak Lingkungan")]
+    [Min(0)] public int ispuReductionOnPlant = 1;
+
     [Header("Pertumbuhan")]
     [Tooltip("Waktu (detik) tanaman untuk naik satu stage pertumbuhan")]
     public float growthDuration = 20f;
