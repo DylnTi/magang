@@ -24,5 +24,4 @@ public class Item : ScriptableObject
     [Tooltip("Kalau diisi, item ini adalah bibit. Diklik (bukan di-drag) buat pilih jadi bibit aktif ditanam.")]
     public CropData linkedCropData;
 
-    [HideInInspector] public CropData linkedHarvestCropData;
 }

@@ -36,7 +36,6 @@ public class GridTile : MonoBehaviour
     // --- State tile saat ini ---
     private CropData cropData;
     private bool isPlanted;
-    public bool IsPlanted => isPlanted;
     private bool isWatered;
     private bool hasCompost;
     private bool isTilled;
@@ -276,8 +275,6 @@ public class GridTile : MonoBehaviour
 
         cropData = cropToPlant;
         isPlanted = true;
-        if (ISPUManager.Instance != null && cropToPlant.ispuReductionOnPlant > 0)
-            ISPUManager.Instance.SetISPU(ISPUManager.Instance.CurrentISPU - cropToPlant.ispuReductionOnPlant);
         isWatered = false;
         hasCompost = false;
         currentStage = 0;

@@ -9,10 +9,6 @@ public class InventoryManager : MonoBehaviour
     // Events untuk sinkronisasi dengan UI
     public static event Action<CropData, int> OnSeedCountChanged;
     public static event Action<CropData, int> OnHarvestCountChanged;
-    public static event Action<int> OnCoinsChanged;
-    public static event Action<CropData> OnCropUnlocked;
-    public static event Action<string> OnAchievementUnlocked;
-    public static event Action<int> OnVillageRecoveryChanged;
 
     [Header("Drag & Drop UI Setup")]
     [Tooltip("Daftar seluruh slot UI (Toolbar & Main Inventory)")]
@@ -38,7 +34,6 @@ public class InventoryManager : MonoBehaviour
     // Storage Dictionary untuk sistem tanaman & panen
     private readonly Dictionary<CropData, int> seedInventory = new Dictionary<CropData, int>();
     private readonly Dictionary<CropData, int> harvestInventory = new Dictionary<CropData, int>();
-    private readonly HashSet<CropData> unlockedCrops = new HashSet<CropData>();
 
     // Cache: 1 CropData = 1 Item "bayangan" yang dipakai UI drag & drop, dibuat otomatis sekali saja
     private readonly Dictionary<CropData, Item> cropToItemCache = new Dictionary<CropData, Item>();
@@ -49,33 +44,6 @@ public class InventoryManager : MonoBehaviour
 
     public IReadOnlyDictionary<CropData, int> AllSeeds => seedInventory;
     public IReadOnlyDictionary<CropData, int> AllHarvests => harvestInventory;
-    [SerializeField, Min(0)] private int coins;
-    public int Coins => coins;
-    [SerializeField, Min(1f)] private float secondsPerGameDay = 60f;
-    private float gameDayTimer;
-    private int totalHarvested;
-    private int totalCoinsEarned;
-    private int consecutiveGoodAirDays;
-    private readonly HashSet<CropData> harvestedCropTypes = new HashSet<CropData>();
-    private readonly HashSet<string> unlockedAchievements = new HashSet<string>();
-
-    public int TotalHarvested => totalHarvested;
-    public int TotalCoinsEarned => totalCoinsEarned;
-    public int GameDays { get; private set; }
-    public int VillageRecoveryProgress => ISPUManager.Instance == null
-        ? 0
-        : Mathf.Clamp(100 - ISPUManager.Instance.CurrentISPU, 0, 100);
-    public int ActivePlantCount
-    {
-        get
-        {
-            GridTile[] tiles = FindObjectsByType<GridTile>(FindObjectsSortMode.None);
-            int count = 0;
-            foreach (GridTile tile in tiles)
-                if (tile.IsPlanted) count++;
-            return count;
-        }
-    }
 
     [System.Serializable]
     public struct CropSeedData
@@ -93,9 +61,6 @@ public class InventoryManager : MonoBehaviour
         }
         Instance = this;
 
-        if (FindAnyObjectByType<UIManager>(FindObjectsInactive.Include) == null)
-            gameObject.AddComponent<UIManager>();
-
         if (inventorySlots == null || inventorySlots.Length == 0)
         {
             inventorySlots = GetComponentsInChildren<InventorySlot>(true);
@@ -106,7 +71,6 @@ public class InventoryManager : MonoBehaviour
         {
             if (seed.cropData != null)
             {
-                unlockedCrops.Add(seed.cropData);
                 AddSeed(seed.cropData, seed.amount);
             }
         }
@@ -122,31 +86,6 @@ public class InventoryManager : MonoBehaviour
             if (tool != null && tool.toolType != ToolType.None)
                 AddItemToSlot(GetOrCreateToolItemForCrop(tool));
         }
-    }
-
-    private void OnEnable() => ISPUManager.OnISPUChanged += HandleISPUChanged;
-
-    private void OnDisable() => ISPUManager.OnISPUChanged -= HandleISPUChanged;
-
-    private void Start()
-    {
-        if (ISPUManager.Instance != null)
-            HandleISPUChanged(ISPUManager.Instance.CurrentISPU, ISPUManager.Instance.GetStatusText(ISPUManager.Instance.CurrentISPU));
-    }
-
-    private void Update()
-    {
-        gameDayTimer += Time.deltaTime;
-        if (gameDayTimer < secondsPerGameDay) return;
-
-        gameDayTimer -= secondsPerGameDay;
-        GameDays++;
-        if (ISPUManager.Instance != null && ISPUManager.Instance.CurrentISPU <= 50)
-            consecutiveGoodAirDays++;
-        else
-            consecutiveGoodAirDays = 0;
-
-        CheckAchievements();
     }
 
     // ==========================================
@@ -202,47 +141,6 @@ public class InventoryManager : MonoBehaviour
         return seedInventory.TryGetValue(crop, out int count) ? count : 0;
     }
 
-    public bool IsCropUnlocked(CropData crop) => crop != null && unlockedCrops.Contains(crop);
-
-    public List<CropData> GetCropCatalog()
-    {
-        HashSet<CropData> catalog = new HashSet<CropData>();
-        foreach (CropData crop in Resources.FindObjectsOfTypeAll<CropData>())
-            if (crop != null && crop.toolType == ToolType.None) catalog.Add(crop);
-        foreach (CropSeedData seed in startingSeeds)
-            if (seed.cropData != null && seed.cropData.toolType == ToolType.None) catalog.Add(seed.cropData);
-
-        List<CropData> result = new List<CropData>(catalog);
-        result.Sort((left, right) => string.Compare(left.plantName, right.plantName, StringComparison.Ordinal));
-        return result;
-    }
-
-    public bool TryUnlockCrop(CropData crop)
-    {
-        if (crop == null || crop.toolType != ToolType.None || unlockedCrops.Contains(crop) || coins < crop.unlockPrice)
-            return false;
-
-        coins -= crop.unlockPrice;
-        unlockedCrops.Add(crop);
-        OnCoinsChanged?.Invoke(coins);
-        OnCropUnlocked?.Invoke(crop);
-        Debug.Log($"[Upgrade Kebun] Tanaman {crop.plantName} telah dibuka seharga {crop.unlockPrice} koin.");
-        return true;
-    }
-
-    public bool TryBuySeeds(CropData crop, int amount = 1)
-    {
-        if (crop == null || amount <= 0 || !unlockedCrops.Contains(crop)) return false;
-
-        int cost = crop.seedPrice * amount;
-        if (coins < cost) return false;
-
-        coins -= cost;
-        OnCoinsChanged?.Invoke(coins);
-        AddSeed(crop, amount);
-        return true;
-    }
-
     // ==========================================
     // 2. FITUR MANAJEMEN HASIL PANEN (HARVEST)
     // ==========================================
@@ -261,7 +159,6 @@ public class InventoryManager : MonoBehaviour
             harvestInventory[crop] = amount;
 
         OnHarvestCountChanged?.Invoke(crop, harvestInventory[crop]);
-        RecordHarvest(crop, amount);
 
         // --- Jembatan ke sistem drag & drop ---
         Item item = GetOrCreateItemForCrop(crop);
@@ -274,25 +171,6 @@ public class InventoryManager : MonoBehaviour
     public int GetHarvestCount(CropData crop)
     {
         return harvestInventory.TryGetValue(crop, out int count) ? count : 0;
-    }
-
-    public bool TrySellHarvest(CropData crop, int amount = 1)
-    {
-        if (crop == null || amount <= 0 || GetHarvestCount(crop) < amount)
-            return false;
-
-        harvestInventory[crop] -= amount;
-        if (harvestInventory[crop] <= 0)
-            harvestInventory.Remove(crop);
-
-        RemoveItemFromSlots(GetOrCreateItemForCrop(crop), amount);
-        coins += crop.sellPrice * amount;
-        totalCoinsEarned += crop.sellPrice * amount;
-        OnHarvestCountChanged?.Invoke(crop, GetHarvestCount(crop));
-        OnCoinsChanged?.Invoke(coins);
-        CheckAchievements();
-        Debug.Log($"[Ekonomi] Menjual {amount}x {crop.GetHarvestName()} seharga {crop.sellPrice * amount} koin. Saldo: {coins}.");
-        return true;
     }
 
     /// <summary>Spawn hasil panen di dekat pemain agar harus diambil lewat tombol Ambil/I.</summary>
@@ -323,43 +201,6 @@ public class InventoryManager : MonoBehaviour
             harvestInventory[crop] = amount;
 
         OnHarvestCountChanged?.Invoke(crop, harvestInventory[crop]);
-        RecordHarvest(crop, amount);
-    }
-
-    private void RecordHarvest(CropData crop, int amount)
-    {
-        if (crop == null || amount <= 0) return;
-
-        totalHarvested += amount;
-        harvestedCropTypes.Add(crop);
-
-        OnVillageRecoveryChanged?.Invoke(VillageRecoveryProgress);
-        CheckAchievements();
-    }
-
-    private void HandleISPUChanged(int value, string status)
-    {
-        OnVillageRecoveryChanged?.Invoke(VillageRecoveryProgress);
-        CheckAchievements();
-    }
-
-    private void CheckAchievements()
-    {
-        UnlockAchievement("Pemula Hijau", totalHarvested >= 10);
-        UnlockAchievement("Petani Herbal", unlockedCrops.Count >= 5);
-        UnlockAchievement("Warga Produktif", totalCoinsEarned >= 500);
-
-        bool goodAir = ISPUManager.Instance != null && ISPUManager.Instance.CurrentISPU <= 50;
-        UnlockAchievement("Desa Sehat", goodAir);
-        UnlockAchievement("Pahlawan Wanasari", consecutiveGoodAirDays >= 30);
-    }
-
-    private void UnlockAchievement(string achievementName, bool requirementMet)
-    {
-        if (!requirementMet || !unlockedAchievements.Add(achievementName)) return;
-
-        Debug.Log($"[Achievement] Terbuka: {achievementName}");
-        OnAchievementUnlocked?.Invoke(achievementName);
     }
 
     /// <summary>
@@ -376,7 +217,6 @@ public class InventoryManager : MonoBehaviour
         generated.image = crop.inventoryIcon != null ? crop.inventoryIcon : crop.spriteHarvest; // fallback kalau belum diisi
         generated.isStackable = true;
         generated.maxStack = 64;
-        generated.linkedHarvestCropData = crop;
 
         cropToItemCache[crop] = generated;
         return generated;
