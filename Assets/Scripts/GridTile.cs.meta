@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: a3eb48248b21ba24397a5ff46bae6c46
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - defaultCropToPlant: {instanceID: 0}
+  - soilRenderer: {instanceID: 0}
+  - tilledSoilSprite: {fileID: 1896796042, guid: b88f53ccd0eebe047b601e4ea0b9cdac, type: 3}
+  - cropRenderer: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,819 @@
+fileFormatVersion: 2
+guid: d12cc760aefb32941bd9602eacf62010
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1900491954558103486
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_0
+  - first:
+      213: -3856462976025917561
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_1
+  - first:
+      213: -8047348096934476647
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_2
+  - first:
+      213: -7324004001078187907
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_3
+  - first:
+      213: 3277757639011244667
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_4
+  - first:
+      213: -573512505625916566
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_5
+  - first:
+      213: 3857774757357448533
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_6
+  - first:
+      213: -4914204344068021469
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_7
+  - first:
+      213: -2766356785415621322
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_8
+  - first:
+      213: 3575452394177624515
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_9
+  - first:
+      213: -1282431617472560290
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_10
+  - first:
+      213: 5602865618980406331
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_11
+  - first:
+      213: 6578415689085738555
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_12
+  - first:
+      213: 4630159000171548117
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_13
+  - first:
+      213: -3218747674164257589
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_14
+  - first:
+      213: -9074177433026629435
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_15
+  - first:
+      213: 8989409845350190286
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_16
+  - first:
+      213: -8130841715328989572
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_17
+  - first:
+      213: 6935358857954409720
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_18
+  - first:
+      213: 1411805724768679922
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_19
+  - first:
+      213: -2845825680797047730
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_20
+  - first:
+      213: 5203226650065933384
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_21
+  - first:
+      213: -4837442347448483694
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_22
+  - first:
+      213: -6514202878885235141
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_23
+  - first:
+      213: 452203159935106192
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_24
+  - first:
+      213: 650893781112244712
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_25
+  - first:
+      213: 5046239789212599158
+    second: pngtree-garden-compost-isometric-infographics-png-image_12657829_26
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_0
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 223
+        width: 44
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebf6ce90d57ef5a10800000000000000
+      internalID: 1900491954558103486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_1
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 127
+        width: 159
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78787801b571b7ac0800000000000000
+      internalID: -3856462976025917561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_2
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 207
+        width: 39
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9940e42ea83125090800000000000000
+      internalID: -8047348096934476647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_3
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 185
+        width: 100
+        height: 164
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d78e13e4a29eb5a90800000000000000
+      internalID: -7324004001078187907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_4
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 232
+        width: 64
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7a9615d43fec7d20800000000000000
+      internalID: 3277757639011244667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_5
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 209
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6b4ceb2a697a08f0800000000000000
+      internalID: -573512505625916566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_6
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 198
+        width: 21
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55d62c3d3b1998530800000000000000
+      internalID: 3857774757357448533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_7
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 210
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 323e4268f2d3dcbb0800000000000000
+      internalID: -4914204344068021469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_8
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 138
+        width: 63
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6357f43192deb99d0800000000000000
+      internalID: -2766356785415621322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_9
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 164
+        width: 42
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c9f64a420f8e9130800000000000000
+      internalID: 3575452394177624515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_10
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 157
+        width: 39
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5381df0d33e33ee0800000000000000
+      internalID: -1282431617472560290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_11
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 135
+        width: 25
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b34839f589061cd40800000000000000
+      internalID: 5602865618980406331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_12
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 141
+        width: 62
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3edfcc173a3b4b50800000000000000
+      internalID: 6578415689085738555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_13
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 56
+        width: 26
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dd8dca3411a14040800000000000000
+      internalID: 4630159000171548117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_14
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 106
+        width: 18
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcc13d34b06b453d0800000000000000
+      internalID: -3218747674164257589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_15
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 110
+        width: 56
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c0f493a3bb021280800000000000000
+      internalID: -9074177433026629435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_16
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 109
+        width: 52
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecc4f7c50acc0cc70800000000000000
+      internalID: 8989409845350190286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_17
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 58
+        width: 85
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7643e8f982792f80800000000000000
+      internalID: -8130841715328989572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_18
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 126
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fc3b3ed2285f3060800000000000000
+      internalID: 6935358857954409720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_19
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 124
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f733bc93ddb79310800000000000000
+      internalID: 1411805724768679922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_20
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 85
+        width: 48
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4468630f989188d0800000000000000
+      internalID: -2845825680797047730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_21
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 48
+        width: 51
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84496030213953840800000000000000
+      internalID: 5203226650065933384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_22
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 87
+        width: 28
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 290c6ea90d3fddcb0800000000000000
+      internalID: -4837442347448483694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_23
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 42
+        width: 107
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b36f731def6e895a0800000000000000
+      internalID: -6514202878885235141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_24
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 33
+        width: 79
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09cbd3ac06c864600800000000000000
+      internalID: 452203159935106192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_25
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 11
+        width: 61
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e9c4b10270780900800000000000000
+      internalID: 650893781112244712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-garden-compost-isometric-infographics-png-image_12657829_26
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 17
+        width: 63
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67385772a58d70640800000000000000
+      internalID: 5046239789212599158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_0: 1900491954558103486
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_1: -3856462976025917561
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_10: -1282431617472560290
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_11: 5602865618980406331
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_12: 6578415689085738555
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_13: 4630159000171548117
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_14: -3218747674164257589
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_15: -9074177433026629435
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_16: 8989409845350190286
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_17: -8130841715328989572
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_18: 6935358857954409720
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_19: 1411805724768679922
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_2: -8047348096934476647
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_20: -2845825680797047730
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_21: 5203226650065933384
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_22: -4837442347448483694
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_23: -6514202878885235141
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_24: 452203159935106192
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_25: 650893781112244712
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_26: 5046239789212599158
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_3: -7324004001078187907
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_4: 3277757639011244667
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_5: -573512505625916566
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_6: 3857774757357448533
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_7: -4914204344068021469
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_8: -2766356785415621322
+      pngtree-garden-compost-isometric-infographics-png-image_12657829_9: 3575452394177624515
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,1001 @@
+fileFormatVersion: 2
+guid: 8f38c3bb191ceda49a998cb8d532c8c9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6911781022597287539
+    second: Line Red Select_0
+  - first:
+      213: -2231387244891864227
+    second: Line Red Select_1
+  - first:
+      213: -3677152345308532842
+    second: Line Red Select_2
+  - first:
+      213: 4496113688709435786
+    second: Line Red Select_3
+  - first:
+      213: -9057291010219222741
+    second: Line Red Select_4
+  - first:
+      213: -3197689993987103020
+    second: Line Red Select_5
+  - first:
+      213: -6584071753110316351
+    second: Line Red Select_6
+  - first:
+      213: -5183637799784719363
+    second: Line Red Select_7
+  - first:
+      213: -6453064252956723807
+    second: Line Red Select_8
+  - first:
+      213: -7001501300179480394
+    second: Line Red Select_9
+  - first:
+      213: -7884986431713770700
+    second: Line Red Select_10
+  - first:
+      213: -6323497005475241939
+    second: Line Red Select_11
+  - first:
+      213: 3004667390161756045
+    second: Line Red Select_12
+  - first:
+      213: -3191728419897695925
+    second: Line Red Select_13
+  - first:
+      213: 8993300494946911776
+    second: Line Red Select_14
+  - first:
+      213: -4978830051350907276
+    second: Line Red Select_15
+  - first:
+      213: 7535453037269410518
+    second: Line Red Select_16
+  - first:
+      213: 1749590207213236724
+    second: Line Red Select_17
+  - first:
+      213: 5668873105214760443
+    second: Line Red Select_18
+  - first:
+      213: -4633884040151113643
+    second: Line Red Select_19
+  - first:
+      213: -5037915400065642626
+    second: Line Red Select_20
+  - first:
+      213: -2821007096853316989
+    second: Line Red Select_21
+  - first:
+      213: 4252465817475942015
+    second: Line Red Select_22
+  - first:
+      213: -3497612729439345592
+    second: Line Red Select_23
+  - first:
+      213: 3515520069053878126
+    second: Line Red Select_24
+  - first:
+      213: -352938907530658934
+    second: Line Red Select_25
+  - first:
+      213: 630686503788955013
+    second: Line Red Select_26
+  - first:
+      213: -5507489188671334608
+    second: Line Red Select_27
+  - first:
+      213: -4453093612871246561
+    second: Line Red Select_28
+  - first:
+      213: 9144665120708259755
+    second: Line Red Select_29
+  - first:
+      213: -8720683485928217255
+    second: Line Red Select_30
+  - first:
+      213: -1787764485164103229
+    second: Line Red Select_31
+  - first:
+      213: 8628958874509120628
+    second: Line Red Select_32
+  - first:
+      213: 8914351373661254623
+    second: Line Red Select_33
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 204, y: 60, z: 204, w: 60}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Line Red Select_0
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 277
+        width: 22
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37e823948349bef50800000000000000
+      internalID: 6911781022597287539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_1
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 282
+        width: 22
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5302e78f158801e0800000000000000
+      internalID: -2231387244891864227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_2
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 282
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69fe3e0ac6128fcc0800000000000000
+      internalID: -3677152345308532842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_3
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 282
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a811c451497656e30800000000000000
+      internalID: 4496113688709435786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_4
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 282
+        width: 22
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b295b8450d90e4280800000000000000
+      internalID: -9057291010219222741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_5
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 282
+        width: 22
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d6e39e74e58f93d0800000000000000
+      internalID: -3197689993987103020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_6
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 282
+        width: 21
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ca1d2cdf9da0a4a0800000000000000
+      internalID: -6584071753110316351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_7
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 282
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfb5b8b92e40018b0800000000000000
+      internalID: -5183637799784719363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_8
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 282
+        width: 24
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a53eb1704c1276a0800000000000000
+      internalID: -6453064252956723807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_9
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 276
+        width: 27
+        height: 17
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b0dd5cb9aba5de90800000000000000
+      internalID: -7001501300179480394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_10
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 254
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4330de6ed96e29290800000000000000
+      internalID: -7884986431713770700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_11
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 253
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d20e6621afc6e38a0800000000000000
+      internalID: -6323497005475241939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_12
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 231
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8f9aca6219b2b920800000000000000
+      internalID: 3004667390161756045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_13
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 226
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b41aa70a9e3b4b3d0800000000000000
+      internalID: -3191728419897695925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_14
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 208
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 026c7afc62f9ecc70800000000000000
+      internalID: 8993300494946911776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_15
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 186
+        width: 11
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47670308274a7eab0800000000000000
+      internalID: -4978830051350907276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_16
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 163
+        width: 11
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d2e414ec9e439860800000000000000
+      internalID: 7535453037269410518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_17
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 164
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f17273160bc74810800000000000000
+      internalID: 1749590207213236724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_18
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 141
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf56711ed02ebae40800000000000000
+      internalID: 5668873105214760443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_19
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 142
+        width: 10
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 550e070540321bfb0800000000000000
+      internalID: -4633884040151113643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_20
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 118
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7f0e9ab2aab51ab0800000000000000
+      internalID: -5037915400065642626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_21
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 118
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38ab333edf4c9d8d0800000000000000
+      internalID: -2821007096853316989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_22
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 96
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f760526612bc30b30800000000000000
+      internalID: 4252465817475942015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_23
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 95
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84422e3f0cbf57fc0800000000000000
+      internalID: -3497612729439345592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_24
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 73
+        width: 22
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6f86b470e2a9c030800000000000000
+      internalID: 3515520069053878126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_25
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 73
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8b783dfeeb1a1bf0800000000000000
+      internalID: -352938907530658934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_26
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 73
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58549fe9806a0c800800000000000000
+      internalID: 630686503788955013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_27
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 73
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 037d0f843c77193b0800000000000000
+      internalID: -5507489188671334608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_28
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 73
+        width: 20
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1d9f3dd3fe6332c0800000000000000
+      internalID: -4453093612871246561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_29
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 73
+        width: 20
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baf68bd0a7068ee70800000000000000
+      internalID: 9144665120708259755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_30
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 73
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95522aed298e9f680800000000000000
+      internalID: -8720683485928217255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_31
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 73
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c90cb73ca59037e0800000000000000
+      internalID: -1787764485164103229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_32
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 73
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4741290d06830c770800000000000000
+      internalID: 8628958874509120628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Line Red Select_33
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 73
+        width: 22
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd33816185326bb70800000000000000
+      internalID: 8914351373661254623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Line Red Select_0: 6911781022597287539
+      Line Red Select_1: -2231387244891864227
+      Line Red Select_10: -7884986431713770700
+      Line Red Select_11: -6323497005475241939
+      Line Red Select_12: 3004667390161756045
+      Line Red Select_13: -3191728419897695925
+      Line Red Select_14: 8993300494946911776
+      Line Red Select_15: -4978830051350907276
+      Line Red Select_16: 7535453037269410518
+      Line Red Select_17: 1749590207213236724
+      Line Red Select_18: 5668873105214760443
+      Line Red Select_19: -4633884040151113643
+      Line Red Select_2: -3677152345308532842
+      Line Red Select_20: -5037915400065642626
+      Line Red Select_21: -2821007096853316989
+      Line Red Select_22: 4252465817475942015
+      Line Red Select_23: -3497612729439345592
+      Line Red Select_24: 3515520069053878126
+      Line Red Select_25: -352938907530658934
+      Line Red Select_26: 630686503788955013
+      Line Red Select_27: -5507489188671334608
+      Line Red Select_28: -4453093612871246561
+      Line Red Select_29: 9144665120708259755
+      Line Red Select_3: 4496113688709435786
+      Line Red Select_30: -8720683485928217255
+      Line Red Select_31: -1787764485164103229
+      Line Red Select_32: 8628958874509120628
+      Line Red Select_33: 8914351373661254623
+      Line Red Select_4: -9057291010219222741
+      Line Red Select_5: -3197689993987103020
+      Line Red Select_6: -6584071753110316351
+      Line Red Select_7: -5183637799784719363
+      Line Red Select_8: -6453064252956723807
+      Line Red Select_9: -7001501300179480394
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

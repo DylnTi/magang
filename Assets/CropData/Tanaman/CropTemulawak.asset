@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9464bdea1444c2447ae8ccf8f97b711d, type: 3}
+  m_Name: CropTemulawak
+  m_EditorClassIdentifier: Assembly-CSharp::CropData
+  toolType: 0
+  plantName: Temulawak
+  seedName: Bibit Temulawak
+  harvestName: Temulawak
+  growthDuration: 20
+  ispuSensitivity: 0.5
+  spriteStage1: {fileID: -6471986522541490569, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  spriteStage2: {fileID: 2375029432974880439, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  spriteStage3: {fileID: -5873932905384006519, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  spriteHarvest: {fileID: 7904731751914442689, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  inventoryIcon: {fileID: -3253506317155793187, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
