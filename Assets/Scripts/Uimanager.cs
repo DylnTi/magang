@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -59,7 +60,10 @@ public class UIManager : MonoBehaviour
         InventoryManager.OnAchievementUnlocked -= HandleAchievementUnlocked;
     }
 
-    private void Start() => RefreshFarmHud();
+    private void Start()
+    {
+        RefreshFarmHud();
+    }
 
     private void Update()
     {

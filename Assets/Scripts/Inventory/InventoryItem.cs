@@ -29,31 +29,44 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         canvasGroup = GetComponent<CanvasGroup>();
         if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
 
+        if (countText == null) countText = GetComponentInChildren<TextMeshProUGUI>(true);
         if (countText == null) countText = CreateCountText();
+        else ApplyCountTextStyle(countText);
     }
 
     private TextMeshProUGUI CreateCountText()
-{
-    GameObject go = new GameObject("CountText", typeof(RectTransform), typeof(TextMeshProUGUI));
-    go.transform.SetParent(transform, false);
+    {
+        GameObject go = new GameObject("CountText", typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.transform.SetParent(transform, false);
 
-    RectTransform rt = go.GetComponent<RectTransform>();
-    // Anchor diposisikan di BAWAH TENGAH slot
-    rt.anchorMin = new Vector2(0.2f, 0f);
-    rt.anchorMax = new Vector2(0.8f, 0.4f);
-    rt.offsetMin = Vector2.zero;
-    rt.offsetMax = Vector2.zero;
+        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+        ApplyCountTextStyle(tmp);
+        return tmp;
+    }
 
-    TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
-    tmp.fontSize = 10;
-    tmp.alignment = TextAlignmentOptions.Bottom; // Rata bawah-tengah
-    tmp.enableWordWrapping = false;              // Cegah angka 10 jadi menurun/terpotong
-    tmp.overflowMode = TextOverflowModes.Overflow; // Bebas melebar sejajar
-    tmp.color = Color.white;
-    tmp.raycastTarget = false;
+    private void ApplyCountTextStyle(TextMeshProUGUI targetText)
+    {
+        if (targetText == null) return;
 
-    return tmp;
-}
+        RectTransform textRect = targetText.rectTransform;
+        // Sepertiga bawah seluruh slot disediakan untuk jumlah item.
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = new Vector2(1f, 1f / 6f);
+        textRect.pivot = new Vector2(0.5f, 0f);
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+        textRect.localScale = new Vector3(0.8f, 2f, 1f);
+
+        targetText.alignment = TextAlignmentOptions.Center;
+        targetText.enableWordWrapping = false;
+        targetText.overflowMode = TextOverflowModes.Overflow;
+        targetText.fontSize = 14;
+        targetText.fontStyle = FontStyles.Bold;
+        targetText.color = Color.black;
+        targetText.outlineWidth = 0.1f;
+        targetText.outlineColor = Color.white;
+        targetText.raycastTarget = false;
+    }
 
 public void InitializeItem(Item newItem)
 {

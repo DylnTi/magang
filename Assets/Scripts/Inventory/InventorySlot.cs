@@ -6,11 +6,23 @@ public class InventorySlot : MonoBehaviour, IDropHandler
 {
     private void Awake()
     {
-        if (!IsInsideMainInventory()) return;
-
         Image slotBackground = GetComponent<Image>();
         if (slotBackground != null)
-            slotBackground.color = new Color(1f, 1f, 1f, 0f);
+        {
+            if (IsInsideMainInventory())
+            {
+                // Slot Main Inventory: polos transparan total agar petak ukiran kayu dari sprite papan terlihat bersih
+                slotBackground.color = new Color(1f, 1f, 1f, 0f);
+                slotBackground.raycastTarget = true;
+
+                Outline outline = GetComponent<Outline>();
+                if (outline != null) outline.enabled = false;
+            }
+            else
+            {
+                slotBackground.raycastTarget = true;
+            }
+        }
     }
 
     private bool IsInsideMainInventory()
