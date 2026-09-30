@@ -147,6 +147,30 @@ public class PakaiButtonUI : MonoBehaviour
         GridTile.OnSelectedToolChanged += HandleToolChanged;
     }
 
+    private void Start()
+    {
+        AnchorButtonToCurrentRightEdge(pakaiButtonObject);
+        AnchorButtonToCurrentRightEdge(ambilButtonObject);
+        RefreshVisibility();
+    }
+
+    private void AnchorButtonToCurrentRightEdge(GameObject buttonObject)
+    {
+        if (buttonObject == null) return;
+
+        RectTransform rect = buttonObject.GetComponent<RectTransform>();
+        RectTransform parentRect = rect != null ? rect.parent as RectTransform : null;
+        if (rect == null || parentRect == null || parentRect.rect.width <= 0f) return;
+
+        float rightGap = parentRect.rect.width * (1f - rect.anchorMax.x)
+            - rect.anchoredPosition.x
+            - (1f - rect.pivot.x) * rect.rect.width;
+
+        rect.anchorMin = new Vector2(1f, rect.anchorMin.y);
+        rect.anchorMax = new Vector2(1f, rect.anchorMax.y);
+        rect.anchoredPosition = new Vector2(-rightGap - (1f - rect.pivot.x) * rect.rect.width, rect.anchoredPosition.y);
+    }
+
     private void Update()
     {
         RefreshVisibility();

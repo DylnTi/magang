@@ -114,7 +114,11 @@ public class InventoryManager : MonoBehaviour
         foreach (Item tool in startingTools)
         {
             if (tool != null && tool.toolType != ToolType.None)
+            {
+                if (tool.image == null)
+                    tool.image = FindToolIcon(tool.toolType);
                 AddItemToSlot(tool);
+            }
         }
 
         foreach (CropData tool in startingCropTools)
@@ -267,8 +271,63 @@ public class InventoryManager : MonoBehaviour
         Item item = GetOrCreateItemForCrop(crop);
         for (int i = 0; i < amount; i++)
         {
-            AddItemToSlot(item);
+            AddHarvestItemToMainInventory(item);
         }
+    }
+
+    private bool AddHarvestItemToMainInventory(Item item)
+    {
+        List<InventorySlot> mainInventorySlots = new List<InventorySlot>();
+        foreach (InventorySlot slot in inventorySlots)
+        {
+            if (slot != null && IsMainInventorySlot(slot.transform))
+                mainInventorySlots.Add(slot);
+        }
+
+        if (mainInventorySlots.Count == 0)
+            return AddItemToSlot(item);
+
+        foreach (InventorySlot slot in mainInventorySlots)
+        {
+            InventoryItem existing = slot.GetComponentInChildren<InventoryItem>();
+            if (existing != null && existing.item == item && existing.count < item.maxStack)
+            {
+                existing.count++;
+                existing.RefreshCount();
+                return true;
+            }
+        }
+
+        foreach (InventorySlot slot in mainInventorySlots)
+        {
+            InventoryItem existing = slot.GetComponentInChildren<InventoryItem>();
+            if (existing != null && existing.item == null)
+            {
+                existing.count = 1;
+                existing.InitialiseItem(item);
+                return true;
+            }
+
+            if (existing == null)
+            {
+                SpawnNewItemUI(item, slot);
+                return true;
+            }
+        }
+
+        Debug.LogWarning("Tas penuh, hasil panen tidak dapat dimasukkan.");
+        return false;
+    }
+
+    private bool IsMainInventorySlot(Transform slotTransform)
+    {
+        for (Transform current = slotTransform; current != null; current = current.parent)
+        {
+            if (current.name == "Main Inventory" || current.name.StartsWith("Group-MainInventory"))
+                return true;
+        }
+
+        return false;
     }
 
     public int GetHarvestCount(CropData crop)
@@ -407,7 +466,7 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.plantName;
-        generated.image = crop.toolIcon;
+        generated.image = crop.toolIcon != null ? crop.toolIcon : crop.inventoryIcon;
         generated.isStackable = false;
         generated.maxStack = 1;
         generated.toolType = crop.toolType;
@@ -417,6 +476,23 @@ public class InventoryManager : MonoBehaviour
 
         cropToToolItemCache[crop] = generated;
         return generated;
+    }
+
+    private Sprite FindToolIcon(ToolType toolType)
+    {
+        foreach (CropData crop in startingCropTools)
+        {
+            if (crop != null && crop.toolType == toolType && crop.toolIcon != null)
+                return crop.toolIcon;
+        }
+
+        foreach (CropData crop in Resources.FindObjectsOfTypeAll<CropData>())
+        {
+            if (crop != null && crop.toolType == toolType && crop.toolIcon != null)
+                return crop.toolIcon;
+        }
+
+        return null;
     }
 
     /// <summary>Kurangi 1 (atau lebih) item dari slot UI yang cocok, hapus GameObject-nya kalau habis.</summary>

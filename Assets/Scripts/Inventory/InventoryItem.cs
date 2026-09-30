@@ -14,6 +14,7 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     [HideInInspector] public Transform parentAfterDrag;
 
     private CanvasGroup canvasGroup;
+    private Vector2 dragSize;
 
     /// <summary>Item yang lagi di-hover mouse SEKARANG. Dibaca tombol UI "Hapus" buat tau item mana yang mau dihapus.</summary>
     public static InventoryItem Hovered { get; private set; }
@@ -24,6 +25,7 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private void Awake()
     {
         if (image == null) image = GetComponent<Image>();
+        ConfigureIconRect();
         canvasGroup = GetComponent<CanvasGroup>();
         if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
 
@@ -56,9 +58,76 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 public void InitializeItem(Item newItem)
 {
     item = newItem;
-    if (image != null && newItem != null) image.sprite = newItem.image;
+        if (image == null) image = GetComponent<Image>();
+        ConfigureIconRect();
+        if (image != null && newItem != null)
+            image.sprite = ResolveItemSprite(newItem);
     RefreshCount();
 }
+
+    private void ConfigureIconRect()
+    {
+        if (image == null) return;
+
+        RectTransform itemRect = transform as RectTransform;
+        if (itemRect != null)
+        {
+            itemRect.anchorMin = Vector2.zero;
+            itemRect.anchorMax = Vector2.one;
+            itemRect.offsetMin = Vector2.zero;
+            itemRect.offsetMax = Vector2.zero;
+        }
+
+        if (image.transform == transform)
+        {
+            Image hitTarget = image;
+            GameObject iconObject = new GameObject("ItemIcon", typeof(RectTransform), typeof(Image));
+            iconObject.transform.SetParent(transform, false);
+            image = iconObject.GetComponent<Image>();
+            image.sprite = hitTarget.sprite;
+            image.color = hitTarget.color;
+
+            hitTarget.sprite = null;
+            hitTarget.color = new Color(1f, 1f, 1f, 0f);
+            hitTarget.raycastTarget = true;
+        }
+
+        RectTransform iconRect = image.rectTransform;
+        iconRect.anchorMin = new Vector2(0f, 1f / 3f);
+        iconRect.anchorMax = Vector2.one;
+        iconRect.offsetMin = Vector2.zero;
+        iconRect.offsetMax = Vector2.zero;
+        image.preserveAspect = false;
+        image.type = Image.Type.Simple;
+        image.raycastTarget = false;
+    }
+
+    private Sprite ResolveItemSprite(Item sourceItem)
+    {
+        if (sourceItem.image != null) return sourceItem.image;
+
+        CropData[] crops = Resources.FindObjectsOfTypeAll<CropData>();
+        foreach (CropData crop in crops)
+        {
+            if (crop == null) continue;
+
+            if (sourceItem.toolType != ToolType.None && crop.toolType == sourceItem.toolType)
+                return crop.toolIcon != null ? crop.toolIcon : crop.inventoryIcon;
+
+            bool isMatchingCrop = sourceItem.linkedCropData == crop
+                || sourceItem.itemName == crop.plantName
+                || sourceItem.itemName == crop.GetHarvestName()
+                || sourceItem.itemName == crop.GetSeedName();
+            if (!isMatchingCrop) continue;
+
+            if (sourceItem.linkedCropData == crop)
+                return crop.spriteStage1 != null ? crop.spriteStage1 : crop.inventoryIcon;
+
+            return crop.inventoryIcon != null ? crop.inventoryIcon : crop.spriteHarvest;
+        }
+
+        return null;
+    }
 
 public void InitialiseItem(Item newItem) => InitializeItem(newItem);
 
@@ -67,16 +136,18 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         if (countText == null) return;
 
         RectTransform textRect = countText.rectTransform;
-        // Area bawah-tengah selebar slot agar angka tidak melebar keluar.
-        textRect.anchorMin = new Vector2(0.4f, -0.1f);
-        textRect.anchorMax = new Vector2(0.6f, 0f);
+        // Sepertiga bawah seluruh slot disediakan untuk jumlah item.
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = new Vector2(1f, 1f / 6f);
+        textRect.pivot = new Vector2(0.5f, 0f);
         textRect.offsetMin = Vector2.zero;
         textRect.offsetMax = Vector2.zero;
+        textRect.localScale = new Vector3(0.8f, 2f, 1f);
 
-        countText.alignment = TextAlignmentOptions.Bottom;
+        countText.alignment = TextAlignmentOptions.Center;
         countText.enableWordWrapping = false;
         countText.overflowMode = TextOverflowModes.Overflow;
-        countText.fontSize = 12;
+        countText.fontSize = 14;
         countText.fontStyle = FontStyles.Bold;
         countText.color = Color.black;
         countText.outlineWidth = 0.1f;
@@ -178,7 +249,12 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         canvasGroup.blocksRaycasts = false;
 
         parentAfterDrag = transform.parent;
+        RectTransform rect = GetComponent<RectTransform>();
+        dragSize = rect.rect.size;
         transform.SetParent(transform.root, true);
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = dragSize;
         transform.SetAsLastSibling();
     }
 
@@ -200,15 +276,8 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         {
             // Item selalu kembali ke slot asal. Item tidak boleh keluar inventory
             // lewat drag; penghapusan hanya melalui tombol Delete.
-            transform.SetParent(parentAfterDrag);
-
-            RectTransform returnedRect = GetComponent<RectTransform>();
-            if (returnedRect != null)
-            {
-                returnedRect.anchoredPosition = Vector2.zero;
-                returnedRect.localScale = Vector3.one;
-            }
-
+            transform.SetParent(parentAfterDrag, false);
+            ResetAfterDrag();
             return;
         }
 
@@ -216,16 +285,19 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         if (existingItem != null && existingItem != this)
         {
             if (existingItem.item == null)
+            {
                 Destroy(existingItem.gameObject);
+            }
             else
             {
-                transform.SetParent(parentAfterDrag);
-                ResetAfterDrag();
-                return;
+                Transform sourceSlot = parentAfterDrag;
+                existingItem.transform.SetParent(sourceSlot);
+                existingItem.parentAfterDrag = sourceSlot;
+                existingItem.ResetAfterDrag();
             }
         }
 
-        transform.SetParent(targetSlot.transform);
+        transform.SetParent(targetSlot.transform, false);
         parentAfterDrag = targetSlot.transform;
         ResetAfterDrag();
     }
@@ -235,7 +307,10 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         RectTransform rect = GetComponent<RectTransform>();
         if (rect != null)
         {
-            rect.anchoredPosition = Vector2.zero;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
             rect.localScale = Vector3.one;
         }
     }

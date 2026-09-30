@@ -203,7 +203,7 @@ public class GridTile : MonoBehaviour
         // Klik langsung memanen dan membuat WorldItem. Pakai/F tidak memanen.
         if (IsFullyGrown && allowHarvest)
         {
-            Harvest(true);
+            Harvest();
             return;
         }
 
@@ -323,25 +323,14 @@ public class GridTile : MonoBehaviour
         if (!IsFullyGrown || InventoryManager.Instance == null || cropData == null)
             return false;
 
-        Harvest(false);
+        Harvest();
         return true;
     }
 
-    private void Harvest(bool spawnWorldItem)
+    private void Harvest()
     {
         if (InventoryManager.Instance != null && cropData != null)
-        {
-            if (spawnWorldItem)
-            {
-                bool spawnedForPickup = InventoryManager.Instance.SpawnHarvestWorldItem(cropData, 1);
-                if (!spawnedForPickup)
-                    InventoryManager.Instance.AddHarvest(cropData, 1);
-            }
-            else
-            {
-                InventoryManager.Instance.AddHarvest(cropData, 1);
-            }
-        }
+            InventoryManager.Instance.AddHarvest(cropData, 1);
 
         cropData = null;
         isPlanted = false;
