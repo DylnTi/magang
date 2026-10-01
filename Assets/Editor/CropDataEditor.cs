@@ -41,6 +41,10 @@ public class CropDataEditor : Editor
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Icon Hasil Panen", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("inventoryIcon"), new GUIContent("Inventory Icon"));
+
+            EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("Icon Inventory Bibit", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("seedInventoryIcon"), new GUIContent("Seed Inventory Icon"));
         }
 
         serializedObject.ApplyModifiedProperties();

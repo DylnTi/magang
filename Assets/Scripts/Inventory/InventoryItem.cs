@@ -24,6 +24,8 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public static InventoryItem Selected { get; private set; }
 
     private Outline slotSelectionOutline;
+    private Image selectionImage;
+    private Color selectionImageOriginalColor;
 
     private void Awake()
     {
@@ -114,7 +116,7 @@ public void InitializeItem(Item newItem)
         }
 
         RectTransform iconRect = image.rectTransform;
-        iconRect.anchorMin = new Vector2(0f, 1f / 3f);
+        iconRect.anchorMin = IsTool ? Vector2.zero : new Vector2(0f, 1f / 3f);
         iconRect.anchorMax = Vector2.one;
         iconRect.offsetMin = Vector2.zero;
         iconRect.offsetMax = Vector2.zero;
@@ -174,9 +176,9 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         countText.outlineWidth = 0.1f;
         countText.outlineColor = Color.white;
         countText.raycastTarget = false;
-        bool hasItem = item != null && count > 0;
-        countText.text = hasItem ? count.ToString() : string.Empty;
-        countText.gameObject.SetActive(hasItem);
+        bool showCount = item != null && count > 0 && !IsTool;
+        countText.text = showCount ? count.ToString() : string.Empty;
+        countText.gameObject.SetActive(showCount);
     }
 
     private float GetCountFontSize()
@@ -206,17 +208,23 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         // pastikan Hovered gak nunjuk ke objek yang udah gak ada.
         if (Hovered == this) Hovered = null;
         if (Selected == this)
-        {
-            Selected = null;
-            OnSelectedHarvestNameChanged?.Invoke(string.Empty);
-        }
-        if (slotSelectionOutline != null) slotSelectionOutline.enabled = false;
+            ClearSelection();
     }
 
     // --- KLIK KIRI = pilih jadi bibit/alat aktif (kalau item ini memang bibit) ---
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (item == null) return;
+        if (item == null)
+        {
+            ClearSelection();
+            return;
+        }
+
+        if (Selected == this)
+        {
+            ClearSelection();
+            return;
+        }
 
         SelectForDelete();
         string harvestName = item.linkedHarvestCropData != null
@@ -237,22 +245,50 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
 
     public void SelectForDelete()
     {
-        if (Selected != null && Selected != this && Selected.slotSelectionOutline != null)
-            Selected.slotSelectionOutline.enabled = false;
+        if (Selected != null && Selected != this)
+            Selected.SetSelectionVisual(false);
 
         Selected = this;
+        SetSelectionVisual(true);
+    }
 
+    public static void ClearSelection()
+    {
+        if (Selected != null)
+            Selected.SetSelectionVisual(false);
+
+        Selected = null;
+        OnSelectedHarvestNameChanged?.Invoke(string.Empty);
+        GridTile.SelectCrop(null);
+    }
+
+    private void SetSelectionVisual(bool selected)
+    {
         InventorySlot slot = GetComponentInParent<InventorySlot>();
         if (slot == null) return;
 
-        Image slotImage = slot.GetComponent<Image>();
-        if (slotImage == null) return;
+        if (selected)
+        {
+            selectionImage = slot.GetComponent<Image>();
+            if (selectionImage != null)
+            {
+                selectionImageOriginalColor = selectionImage.color;
+                selectionImage.color = Color.Lerp(selectionImageOriginalColor, new Color(1f, 0.75f, 0.1f, 1f), 0.4f);
+            }
 
-        slotSelectionOutline = slot.GetComponent<Outline>();
-        if (slotSelectionOutline == null) slotSelectionOutline = slot.gameObject.AddComponent<Outline>();
-        slotSelectionOutline.effectColor = new Color(1f, 0.85f, 0.2f, 1f);
-        slotSelectionOutline.effectDistance = new Vector2(3f, 3f);
-        slotSelectionOutline.enabled = true;
+            slotSelectionOutline = slot.GetComponent<Outline>();
+            if (slotSelectionOutline == null) slotSelectionOutline = slot.gameObject.AddComponent<Outline>();
+            slotSelectionOutline.effectColor = new Color(1f, 0.8f, 0.1f, 1f);
+            slotSelectionOutline.effectDistance = new Vector2(4f, 4f);
+            slotSelectionOutline.enabled = true;
+            return;
+        }
+
+        if (slotSelectionOutline != null)
+            slotSelectionOutline.enabled = false;
+        if (selectionImage != null)
+            selectionImage.color = selectionImageOriginalColor;
+        selectionImage = null;
     }
 
     public bool IsTool => item != null && item.toolType != ToolType.None;
@@ -272,10 +308,7 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         count--;
         if (Hovered == this) Hovered = null;
         if (Selected == this)
-        {
-            Selected = null;
-            OnSelectedHarvestNameChanged?.Invoke(string.Empty);
-        }
+            ClearSelection();
         if (slotSelectionOutline != null) slotSelectionOutline.enabled = false;
 
         if (count <= 0)
@@ -291,6 +324,7 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
     // --- DRAG AND DROP LOGIC ---
     public void OnBeginDrag(PointerEventData eventData)
     {
+        ClearSelection();
         canvasGroup.blocksRaycasts = false;
 
         parentAfterDrag = transform.parent;
@@ -310,6 +344,20 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        DeleteButtonUI deleteTarget = eventData.pointerEnter != null
+            ? eventData.pointerEnter.GetComponentInParent<DeleteButtonUI>()
+            : null;
+        if (deleteTarget != null && deleteTarget.TryDeleteItem(this))
+        {
+            if (this != null)
+            {
+                transform.SetParent(parentAfterDrag, false);
+                ResetAfterDrag();
+            }
+
+            return;
+        }
+
         // Cari target saat item masih tidak memblokir raycast.
         InventorySlot targetSlot = eventData.pointerEnter != null
             ? eventData.pointerEnter.GetComponentInParent<InventorySlot>()

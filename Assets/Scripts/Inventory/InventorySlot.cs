@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-public class InventorySlot : MonoBehaviour, IDropHandler
+public class InventorySlot : MonoBehaviour, IDropHandler, IPointerClickHandler
 {
     private void Awake()
     {
@@ -45,5 +45,12 @@ public class InventorySlot : MonoBehaviour, IDropHandler
         {
             draggableItem.parentAfterDrag = transform;
         }
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        InventoryItem slotItem = GetComponentInChildren<InventoryItem>();
+        if (slotItem == null || slotItem.item == null)
+            InventoryItem.ClearSelection();
     }
 }

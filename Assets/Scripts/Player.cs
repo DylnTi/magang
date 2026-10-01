@@ -93,9 +93,19 @@ public class Player : MonoBehaviour
     {
         if (animator == null) return;
 
-        animator.SetFloat("MoveX", moveInput.x);
-        animator.SetFloat("MoveY", moveInput.y);
+        Vector2 animationDirection = moveInput.sqrMagnitude > 0.01f
+            ? moveInput
+            : FacingDirection;
+        animator.SetFloat("MoveX", animationDirection.x);
+        animator.SetFloat("MoveY", animationDirection.y);
         animator.SetBool("IsMoving", moveInput.sqrMagnitude > 0.01f);
+        animator.SetBool("IsWatering", GridTile.SelectedTool == ToolType.WateringCan);
+    }
+
+    public void PlayWateringAnimation()
+    {
+        if (animator != null && GridTile.SelectedTool == ToolType.WateringCan)
+            animator.SetTrigger("WateringAction");
     }
 
     private void UpdateSpriteFlip()

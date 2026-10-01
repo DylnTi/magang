@@ -88,18 +88,37 @@ public class WorldItem : MonoBehaviour
     {
         if (InventoryManager.Instance == null || item == null) return;
 
-        bool success = false;
-        for (int i = 0; i < amount; i++)
+        int pickedAmount;
+        if (harvestCrop != null)
         {
-            success = InventoryManager.Instance.AddItemToSlot(item) || success;
+            pickedAmount = InventoryManager.Instance.RegisterHarvestPickup(harvestCrop, amount);
+        }
+        else if (item.linkedHarvestCropData != null)
+        {
+            pickedAmount = InventoryManager.Instance.AddHarvestItemsToMainInventory(item, amount);
+        }
+        else
+        {
+            pickedAmount = 0;
+            for (int i = 0; i < amount; i++)
+            {
+                if (!InventoryManager.Instance.AddItemToSlot(item))
+                    break;
+
+                pickedAmount++;
+            }
         }
 
-        if (success)
+        if (pickedAmount > 0)
         {
-            if (harvestCrop != null)
-                InventoryManager.Instance.RegisterHarvestPickup(harvestCrop, amount);
+            amount -= pickedAmount;
+            if (amount > 0)
+            {
+                Debug.Log($"Mengambil {pickedAmount}x {item.itemName}; {amount} masih tersisa.");
+                return;
+            }
 
-            Debug.Log($"Mengambil {amount}x {item.itemName}");
+            Debug.Log($"Mengambil {pickedAmount}x {item.itemName}");
             if (NearbyPickupItem == this) NearbyPickupItem = null;
             Destroy(gameObject);
         }

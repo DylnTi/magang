@@ -10,8 +10,6 @@ public class SelectedSeedUI : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private TextMeshProUGUI seedNameText;
 
-    [Header("Display")]
-    [SerializeField] private string noSeedText = "Tidak ada bibit dipilih";
     private string selectedHarvestName;
 
     private void Awake()
@@ -20,9 +18,6 @@ public class SelectedSeedUI : MonoBehaviour
         {
             seedNameText = GetComponentInChildren<TextMeshProUGUI>();
         }
-
-        if (string.IsNullOrWhiteSpace(noSeedText))
-            noSeedText = "Tidak ada bibit dipilih";
 
         seedNameText.enableWordWrapping = false;
         seedNameText.overflowMode = TextOverflowModes.Overflow;
@@ -63,7 +58,7 @@ public class SelectedSeedUI : MonoBehaviour
         RefreshDisplay();
     }
 
-    /// <summary>Cek CropData dulu, kalau kosong baru cek ToolType, kalau dua-duanya kosong tampilin teks default.</summary>
+    /// <summary>Display the selected harvest, crop, or tool name; stay blank when nothing is selected.</summary>
     private void RefreshDisplay()
     {
         if (seedNameText == null) return;
@@ -87,7 +82,7 @@ public class SelectedSeedUI : MonoBehaviour
         }
         else
         {
-            seedNameText.text = noSeedText;
+            seedNameText.text = string.Empty;
         }
     }
 }

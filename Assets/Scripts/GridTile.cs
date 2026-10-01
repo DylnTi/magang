@@ -303,6 +303,7 @@ public class GridTile : MonoBehaviour
 
         isWatered = true;
         RefreshPollutionVisual();
+        Player.Instance?.PlayWateringAnimation();
         Debug.Log($"[GridTile] Tanaman di petak {name} sudah disiram. Pertumbuhan dimulai.");
     }
 

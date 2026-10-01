@@ -41,6 +41,10 @@ public class CropData : ScriptableObject
     [Tooltip("Sprite kecil TANPA background tanah, dipakai buat tampilan icon di kotak inventory. Beda dari spriteHarvest (yang masih nempel di tile).")]
     public Sprite inventoryIcon;
 
+    [Header("Icon Inventory Bibit")]
+    [Tooltip("Icon bibit khusus untuk slot inventory benih. Jika kosong, gunakan Sprite Stage 1.")]
+    public Sprite seedInventoryIcon;
+
     [Header("Icon Alat")]
     [Tooltip("Khusus CropData alat. Isi gambar cangkul/penyiram yang tampil di toolbar.")]
     public Sprite toolIcon;

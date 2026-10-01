@@ -27,4 +27,5 @@ MonoBehaviour:
   spriteStage3: {fileID: -4878022413678335438, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteHarvest: {fileID: -832663876, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   inventoryIcon: {fileID: -1624148593944667714, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  seedInventoryIcon: {fileID: -1228948897, guid: 496c8831d20822648b42b27ecc088398, type: 3}
   toolIcon: {fileID: 0}

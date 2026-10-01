@@ -42,13 +42,17 @@ public class DeleteButtonUI : MonoBehaviour
             ? InventoryItem.Selected
             : InventoryItem.Hovered;
 
-        if (target != null && !target.IsTool)
-        {
-            target.Delete();
-        }
-        else
+        if (!TryDeleteItem(target))
         {
             Debug.Log("Arahkan mouse ke item yang mau dihapus dulu, baru klik tombol ini.");
         }
+    }
+
+    public bool TryDeleteItem(InventoryItem target)
+    {
+        if (target == null || target.IsTool) return false;
+
+        target.Delete();
+        return true;
     }
 }

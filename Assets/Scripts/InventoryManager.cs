@@ -284,6 +284,9 @@ public class InventoryManager : MonoBehaviour
                 mainInventorySlots.Add(slot);
         }
 
+        mainInventorySlots.Sort((left, right) =>
+            left.transform.GetSiblingIndex().CompareTo(right.transform.GetSiblingIndex()));
+
         if (mainInventorySlots.Count == 0)
             return AddItemToSlot(item);
 
@@ -372,17 +375,37 @@ public class InventoryManager : MonoBehaviour
     }
 
     /// <summary>Catat hasil panen setelah item dunia berhasil diambil pemain.</summary>
-    public void RegisterHarvestPickup(CropData crop, int amount = 1)
+    public int RegisterHarvestPickup(CropData crop, int amount = 1)
     {
-        if (crop == null || amount <= 0) return;
+        if (crop == null || amount <= 0) return 0;
+
+        int storedAmount = AddHarvestItemsToMainInventory(GetOrCreateItemForCrop(crop), amount);
+        if (storedAmount <= 0) return 0;
 
         if (harvestInventory.ContainsKey(crop))
-            harvestInventory[crop] += amount;
+            harvestInventory[crop] += storedAmount;
         else
-            harvestInventory[crop] = amount;
+            harvestInventory[crop] = storedAmount;
 
         OnHarvestCountChanged?.Invoke(crop, harvestInventory[crop]);
-        RecordHarvest(crop, amount);
+        RecordHarvest(crop, storedAmount);
+        return storedAmount;
+    }
+
+    public int AddHarvestItemsToMainInventory(Item item, int amount = 1)
+    {
+        if (item == null || amount <= 0) return 0;
+
+        int storedAmount = 0;
+        for (int i = 0; i < amount; i++)
+        {
+            if (!AddHarvestItemToMainInventory(item))
+                break;
+
+            storedAmount++;
+        }
+
+        return storedAmount;
     }
 
     private void RecordHarvest(CropData crop, int amount)
@@ -451,7 +474,7 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.GetSeedName();
-        generated.image = crop.spriteStage1;
+        generated.image = crop.seedInventoryIcon != null ? crop.seedInventoryIcon : crop.spriteStage1;
         generated.isStackable = true;
         generated.maxStack = 64;
         generated.linkedCropData = crop; // penanda: ini item bibit, boleh diklik buat pilih tanam
@@ -494,6 +517,8 @@ public class InventoryManager : MonoBehaviour
 
         return null;
     }
+
+    public Sprite GetToolIcon(ToolType toolType) => FindToolIcon(toolType);
 
     /// <summary>Kurangi 1 (atau lebih) item dari slot UI yang cocok, hapus GameObject-nya kalau habis.</summary>
     private void RemoveItemFromSlots(Item item, int amount)
