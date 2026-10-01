@@ -12,6 +12,7 @@ public class SelectedSeedUI : MonoBehaviour
 
     [Header("Display")]
     [SerializeField] private string noSeedText = "Tidak ada bibit dipilih";
+    private string selectedHarvestName;
 
     private void Awake()
     {
@@ -34,21 +35,44 @@ public class SelectedSeedUI : MonoBehaviour
     {
         GridTile.OnSelectedCropChanged += HandleCropChanged;
         GridTile.OnSelectedToolChanged += HandleToolChanged;
+        InventoryItem.OnSelectedHarvestNameChanged += HandleHarvestNameChanged;
     }
 
     private void OnDisable()
     {
         GridTile.OnSelectedCropChanged -= HandleCropChanged;
         GridTile.OnSelectedToolChanged -= HandleToolChanged;
+        InventoryItem.OnSelectedHarvestNameChanged -= HandleHarvestNameChanged;
     }
 
-    private void HandleCropChanged(CropData crop) => RefreshDisplay();
-    private void HandleToolChanged(ToolType tool) => RefreshDisplay();
+    private void HandleCropChanged(CropData crop)
+    {
+        selectedHarvestName = null;
+        RefreshDisplay();
+    }
+
+    private void HandleToolChanged(ToolType tool)
+    {
+        selectedHarvestName = null;
+        RefreshDisplay();
+    }
+
+    private void HandleHarvestNameChanged(string harvestName)
+    {
+        selectedHarvestName = harvestName;
+        RefreshDisplay();
+    }
 
     /// <summary>Cek CropData dulu, kalau kosong baru cek ToolType, kalau dua-duanya kosong tampilin teks default.</summary>
     private void RefreshDisplay()
     {
         if (seedNameText == null) return;
+
+        if (!string.IsNullOrWhiteSpace(selectedHarvestName))
+        {
+            seedNameText.text = selectedHarvestName;
+            return;
+        }
 
         CropData crop = GridTile.SelectedCropToPlant;
         ToolType tool = GridTile.SelectedTool;

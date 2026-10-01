@@ -11,8 +11,7 @@ public class InventorySlot : MonoBehaviour, IDropHandler
         {
             if (IsInsideMainInventory())
             {
-                // Slot Main Inventory: polos transparan total agar petak ukiran kayu dari sprite papan terlihat bersih
-                slotBackground.color = new Color(1f, 1f, 1f, 0f);
+                slotBackground.color = Color.white;
                 slotBackground.raycastTarget = true;
 
                 Outline outline = GetComponent<Outline>();

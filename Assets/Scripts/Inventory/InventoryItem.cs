@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -8,6 +9,8 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     [Header("UI References")]
     public Image image;
     public TextMeshProUGUI countText;
+
+    public static event Action<string> OnSelectedHarvestNameChanged;
 
     [HideInInspector] public Item item;
     [HideInInspector] public int count = 1;
@@ -32,6 +35,8 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         if (countText == null) countText = GetComponentInChildren<TextMeshProUGUI>(true);
         if (countText == null) countText = CreateCountText();
         else ApplyCountTextStyle(countText);
+
+        RefreshCount();
     }
 
     private TextMeshProUGUI CreateCountText()
@@ -48,6 +53,9 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     {
         if (targetText == null) return;
 
+        if (targetText.font == null)
+            targetText.font = TMP_Settings.defaultFontAsset;
+
         RectTransform textRect = targetText.rectTransform;
         // Sepertiga bawah seluruh slot disediakan untuk jumlah item.
         textRect.anchorMin = Vector2.zero;
@@ -60,7 +68,7 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         targetText.alignment = TextAlignmentOptions.Center;
         targetText.enableWordWrapping = false;
         targetText.overflowMode = TextOverflowModes.Overflow;
-        targetText.fontSize = 14;
+        targetText.fontSize = GetCountFontSize();
         targetText.fontStyle = FontStyles.Bold;
         targetText.color = Color.black;
         targetText.outlineWidth = 0.1f;
@@ -160,14 +168,26 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         countText.alignment = TextAlignmentOptions.Center;
         countText.enableWordWrapping = false;
         countText.overflowMode = TextOverflowModes.Overflow;
-        countText.fontSize = 14;
+        countText.fontSize = GetCountFontSize();
         countText.fontStyle = FontStyles.Bold;
         countText.color = Color.black;
         countText.outlineWidth = 0.1f;
         countText.outlineColor = Color.white;
         countText.raycastTarget = false;
-        countText.text = count.ToString();
-        countText.gameObject.SetActive(count > 0);
+        bool hasItem = item != null && count > 0;
+        countText.text = hasItem ? count.ToString() : string.Empty;
+        countText.gameObject.SetActive(hasItem);
+    }
+
+    private float GetCountFontSize()
+    {
+        for (Transform current = transform.parent; current != null; current = current.parent)
+        {
+            if (current.name == "Main Inventory" || current.name.StartsWith("Group-MainInventory"))
+                return 12f;
+        }
+
+        return 18f;
     }
 
     // --- HOVER (biar tombol UI "Hapus" tau item mana yang lagi ditunjuk) ---
@@ -185,7 +205,11 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         // Jaga-jaga: kalau item ini hilang lewat cara lain (misal habis kepake buat nanam),
         // pastikan Hovered gak nunjuk ke objek yang udah gak ada.
         if (Hovered == this) Hovered = null;
-        if (Selected == this) Selected = null;
+        if (Selected == this)
+        {
+            Selected = null;
+            OnSelectedHarvestNameChanged?.Invoke(string.Empty);
+        }
         if (slotSelectionOutline != null) slotSelectionOutline.enabled = false;
     }
 
@@ -195,6 +219,10 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         if (item == null) return;
 
         SelectForDelete();
+        string harvestName = item.linkedHarvestCropData != null
+            ? item.linkedHarvestCropData.GetHarvestName()
+            : string.Empty;
+        OnSelectedHarvestNameChanged?.Invoke(harvestName);
 
         if (item.toolType != ToolType.None)
         {
@@ -243,7 +271,11 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
 
         count--;
         if (Hovered == this) Hovered = null;
-        if (Selected == this) Selected = null;
+        if (Selected == this)
+        {
+            Selected = null;
+            OnSelectedHarvestNameChanged?.Invoke(string.Empty);
+        }
         if (slotSelectionOutline != null) slotSelectionOutline.enabled = false;
 
         if (count <= 0)
@@ -326,5 +358,7 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
             rect.offsetMax = Vector2.zero;
             rect.localScale = Vector3.one;
         }
+
+        RefreshCount();
     }
 }

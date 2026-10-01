@@ -147,21 +147,21 @@ RectTransform:
   m_GameObject: {fileID: 20542033}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-;  m_LocalScale: {x: 4.7665, y: 0.50834, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 371669634}
   - {fileID: 1058399122}
-  - {fileID: 725426083}
   - {fileID: 1556455435}
+  - {fileID: 371669634}
+  - {fileID: 725426083}
   - {fileID: 452357544}
   - {fileID: 315678082}
   m_Father: {fileID: 751064377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 18, y: -107}
-  m_SizeDelta: {x: 85.1589, y: 130.0931}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 21.6424, y: -146}
+  m_SizeDelta: {x: 381.3239, y: 63.0723}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &20542035
 MonoBehaviour:
@@ -221,8 +221,8 @@ MonoBehaviour:
   m_ChildAlignment: 4
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 12, y: 100}
-  m_Spacing: {x: 2, y: 2}
+  m_CellSize: {x: 50, y: 50}
+  m_Spacing: {x: 10, y: 2}
   m_Constraint: 0
   m_ConstraintCount: 2
 --- !u!1 &27452474
@@ -237,7 +237,7 @@ GameObject:
   - component: {fileID: 27452477}
   - component: {fileID: 27452476}
   m_Layer: 5
-  m_Name: SeedNameText
+  m_Name: SelectedNameText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -259,7 +259,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -12}
+  m_AnchoredPosition: {x: 0, y: -8}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &27452476
@@ -78105,7 +78105,7 @@ GameObject:
   - component: {fileID: 282347051}
   - component: {fileID: 282347053}
   m_Layer: 5
-  m_Name: SelectedSeedPanel
+  m_Name: SelectedPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79759,7 +79759,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.21960786, g: 0.21960786, b: 0.21960786, a: 0.30588236}
+  m_Color: {r: 0.52201253, g: 0.52201253, b: 0.52201253, a: 0.13333334}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -87729,6 +87729,9 @@ MonoBehaviour:
   currentISPU: 50
   updateInterval: 15
   maxChangePerTick: 30
+  clearWeatherChance: 0.7
+  pollutionFogChance: 0.2
+  greeningISPUReduction: 20
 --- !u!114 &1730984688
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87789,6 +87792,8 @@ MonoBehaviour:
   startingCropTools:
   - {fileID: 11400000, guid: 83f0f8ecef2d60b429f2fda6566a50c3, type: 2}
   - {fileID: 11400000, guid: d3fed79521c17ec4cbd665dbfece27bf, type: 2}
+  coins: 0
+  secondsPerGameDay: 60
 --- !u!213 &1757029333
 Sprite:
   serializedVersion: 2
