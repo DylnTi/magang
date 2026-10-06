@@ -347,6 +347,8 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         DeleteButtonUI deleteTarget = eventData.pointerEnter != null
             ? eventData.pointerEnter.GetComponentInParent<DeleteButtonUI>()
             : null;
+        canvasGroup.blocksRaycasts = true;
+
         if (deleteTarget != null && deleteTarget.TryDeleteItem(this))
         {
             if (this != null)
@@ -362,8 +364,6 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         InventorySlot targetSlot = eventData.pointerEnter != null
             ? eventData.pointerEnter.GetComponentInParent<InventorySlot>()
             : null;
-
-        canvasGroup.blocksRaycasts = true;
 
         if (targetSlot == null)
         {
@@ -381,6 +381,24 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
             {
                 Destroy(existingItem.gameObject);
             }
+            else if (CanMergeWith(existingItem))
+            {
+                int availableSpace = existingItem.item.maxStack - existingItem.count;
+                int movedCount = Mathf.Min(count, Mathf.Max(0, availableSpace));
+                existingItem.count += movedCount;
+                existingItem.RefreshCount();
+                count -= movedCount;
+
+                if (count <= 0)
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+
+                transform.SetParent(parentAfterDrag, false);
+                ResetAfterDrag();
+                return;
+            }
             else
             {
                 Transform sourceSlot = parentAfterDrag;
@@ -393,6 +411,37 @@ public void InitialiseItem(Item newItem) => InitializeItem(newItem);
         transform.SetParent(targetSlot.transform, false);
         parentAfterDrag = targetSlot.transform;
         ResetAfterDrag();
+    }
+
+    private bool CanMergeWith(InventoryItem other)
+    {
+        if (other == null || item == null || other.item == null)
+            return false;
+        if (!item.isStackable || !other.item.isStackable)
+            return false;
+
+        bool thisIsSeed = item.linkedCropData != null;
+        bool otherIsSeed = other.item.linkedCropData != null;
+        bool thisIsHarvest = item.linkedHarvestCropData != null;
+        bool otherIsHarvest = other.item.linkedHarvestCropData != null;
+
+        if (thisIsSeed != otherIsSeed || thisIsHarvest != otherIsHarvest)
+            return false;
+
+        if (thisIsSeed)
+            return AreSameCrop(item.linkedCropData, other.item.linkedCropData);
+        if (thisIsHarvest)
+            return AreSameCrop(item.linkedHarvestCropData, other.item.linkedHarvestCropData);
+
+        return item == other.item;
+    }
+
+    private bool AreSameCrop(CropData left, CropData right)
+    {
+        if (left == null || right == null) return false;
+
+        return string.Equals(left.GetHarvestName(), right.GetHarvestName(), System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(left.plantName, right.plantName, System.StringComparison.OrdinalIgnoreCase);
     }
 
     private void ResetAfterDrag()

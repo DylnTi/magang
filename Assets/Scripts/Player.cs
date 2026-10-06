@@ -62,7 +62,6 @@ public class Player : MonoBehaviour
         ReadInput();
         UpdateFacingDirection();
         UpdateAnimator();
-        UpdateSpriteFlip();
     }
 
     private void FixedUpdate()
@@ -73,10 +72,14 @@ public class Player : MonoBehaviour
 
     private void ReadInput()
     {
-        float h = Input.GetAxisRaw("Horizontal"); // A/D atau panah kiri-kanan
-        float v = Input.GetAxisRaw("Vertical");   // W/S atau panah atas-bawah
+        bool moveLeft = Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
+        bool moveRight = Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
+        bool moveUp = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
+        bool moveDown = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
 
-        moveInput = new Vector2(h, v);
+        float horizontal = (moveRight ? 1f : 0f) - (moveLeft ? 1f : 0f);
+        float vertical = (moveUp ? 1f : 0f) - (moveDown ? 1f : 0f);
+        moveInput = new Vector2(horizontal, vertical);
 
         // Normalisasi supaya gerak diagonal tidak lebih cepat dari gerak lurus
         if (moveInput.sqrMagnitude > 1f)
@@ -106,14 +109,6 @@ public class Player : MonoBehaviour
     {
         if (animator != null && GridTile.SelectedTool == ToolType.WateringCan)
             animator.SetTrigger("WateringAction");
-    }
-
-    private void UpdateSpriteFlip()
-    {
-        if (spriteRenderer == null) return;
-        if (Mathf.Abs(moveInput.x) < 0.01f) return; // tidak gerak horizontal, jangan ubah flip
-
-        spriteRenderer.flipX = moveInput.x < 0f;
     }
 
     /// <summary>

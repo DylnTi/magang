@@ -150,12 +150,13 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1058399122}
-  - {fileID: 1556455435}
   - {fileID: 371669634}
+  - {fileID: 1058399122}
   - {fileID: 725426083}
+  - {fileID: 1556455435}
   - {fileID: 452357544}
   - {fileID: 315678082}
+  - {fileID: 1390000002}
   m_Father: {fileID: 751064377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
@@ -11345,7 +11346,7 @@ Transform:
   m_GameObject: {fileID: 54083716}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.03, y: -7.98, z: 0}
+  m_LocalPosition: {x: -2.7, y: 8.03, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -91102,7 +91103,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9200791f133944148b9c1366224d69ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToolbarSeedSlot
-  crop: {fileID: 0}
 --- !u!114 &1058399129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91800,10 +91800,10 @@ RectTransform:
   - {fileID: 2001595355}
   m_Father: {fileID: 1253084505}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -548, y: -256}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0.5}
+  m_SizeDelta: {x: 16, y: -255}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1296927988
 PrefabInstance:
@@ -92283,6 +92283,72 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1377475052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ce83185f15b4ab42bbb191b0ffdb360, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
+--- !u!1001 &1390000000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 20542034}
+    m_Modifications:
+    - target: {fileID: 675395499608340336, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 675395499608340336, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 675395499608340336, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 675395499608340336, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 675395499608340336, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 675395499608340336, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1805087320327620887, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      propertyPath: m_Name
+      value: InventorySlot (6)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1805087320327620887, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+      insertIndex: 2
+      addedObject: {fileID: 1390000003}
+  m_SourcePrefab: {fileID: 100100000, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+--- !u!1 &1390000001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1805087320327620887, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+  m_PrefabInstance: {fileID: 1390000000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1390000002 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 675395499608340336, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
+  m_PrefabInstance: {fileID: 1390000000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1390000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1390000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9ce83185f15b4ab42bbb191b0ffdb360, type: 3}
@@ -107111,6 +107177,7 @@ MonoBehaviour:
   - {fileID: 1556455438}
   - {fileID: 1805061060}
   - {fileID: 1685823239}
+  - {fileID: 1390000003}
   - {fileID: 798771539}
   - {fileID: 441504825}
   - {fileID: 1861867491}
@@ -107719,7 +107786,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9200791f133944148b9c1366224d69ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToolbarSeedSlot
-  crop: {fileID: 0}
 --- !u!114 &1969445391
 MonoBehaviour:
   m_ObjectHideFlags: 0

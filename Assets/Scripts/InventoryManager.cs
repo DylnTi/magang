@@ -161,6 +161,8 @@ public class InventoryManager : MonoBehaviour
     {
         if (crop == null || amount <= 0) return;
 
+        crop = GetCanonicalCrop(crop);
+
         if (seedInventory.ContainsKey(crop))
             seedInventory[crop] += amount;
         else
@@ -178,7 +180,10 @@ public class InventoryManager : MonoBehaviour
 
     public bool RemoveSeed(CropData crop, int amount = 1)
     {
-        if (crop == null || !seedInventory.ContainsKey(crop) || seedInventory[crop] < amount)
+        if (crop == null || amount <= 0) return false;
+
+        crop = GetCanonicalCrop(crop);
+        if (!seedInventory.ContainsKey(crop) || seedInventory[crop] < amount)
             return false;
 
         seedInventory[crop] -= amount;
@@ -259,6 +264,8 @@ public class InventoryManager : MonoBehaviour
     {
         if (crop == null || amount <= 0) return;
 
+        crop = GetCanonicalCrop(crop);
+
         if (harvestInventory.ContainsKey(crop))
             harvestInventory[crop] += amount;
         else
@@ -293,7 +300,7 @@ public class InventoryManager : MonoBehaviour
         foreach (InventorySlot slot in mainInventorySlots)
         {
             InventoryItem existing = slot.GetComponentInChildren<InventoryItem>();
-            if (existing != null && existing.item == item && existing.count < item.maxStack)
+            if (existing != null && AreSameStackType(existing.item, item) && existing.count < item.maxStack)
             {
                 existing.count++;
                 existing.RefreshCount();
@@ -335,11 +342,13 @@ public class InventoryManager : MonoBehaviour
 
     public int GetHarvestCount(CropData crop)
     {
+        crop = GetCanonicalCrop(crop);
         return harvestInventory.TryGetValue(crop, out int count) ? count : 0;
     }
 
     public bool TrySellHarvest(CropData crop, int amount = 1)
     {
+        crop = GetCanonicalCrop(crop);
         if (crop == null || amount <= 0 || GetHarvestCount(crop) < amount)
             return false;
 
@@ -378,6 +387,8 @@ public class InventoryManager : MonoBehaviour
     public int RegisterHarvestPickup(CropData crop, int amount = 1)
     {
         if (crop == null || amount <= 0) return 0;
+
+        crop = GetCanonicalCrop(crop);
 
         int storedAmount = AddHarvestItemsToMainInventory(GetOrCreateItemForCrop(crop), amount);
         if (storedAmount <= 0) return 0;
@@ -462,6 +473,34 @@ public class InventoryManager : MonoBehaviour
 
         cropToItemCache[crop] = generated;
         return generated;
+    }
+
+    private CropData GetCanonicalCrop(CropData crop)
+    {
+        if (crop == null || crop.toolType != ToolType.None) return crop;
+
+        string cropName = crop.plantName?.Trim();
+        string harvestName = crop.GetHarvestName().Trim();
+
+        foreach (CropData existing in seedInventory.Keys)
+        {
+            if (SameCropName(existing, cropName, harvestName)) return existing;
+        }
+
+        foreach (CropData existing in harvestInventory.Keys)
+        {
+            if (SameCropName(existing, cropName, harvestName)) return existing;
+        }
+
+        return crop;
+    }
+
+    private bool SameCropName(CropData crop, string plantName, string harvestName)
+    {
+        if (crop == null) return false;
+
+        return string.Equals(crop.plantName?.Trim(), plantName, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(crop.GetHarvestName().Trim(), harvestName, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -552,6 +591,8 @@ public class InventoryManager : MonoBehaviour
     {
         if (item == null) return false;
 
+        bool shouldUseMainInventory = item.linkedHarvestCropData != null;
+
         // 1. Kalau item ini stackable, coba tumpuk dulu ke slot yang sudah ada item sama
         if (item.isStackable)
         {
@@ -560,8 +601,11 @@ public class InventoryManager : MonoBehaviour
                 InventorySlot slot = inventorySlots[i];
                 if (slot == null) continue;
 
+                if (IsMainInventorySlot(slot.transform) != shouldUseMainInventory)
+                    continue;
+
                 InventoryItem itemInSlot = slot.GetComponentInChildren<InventoryItem>();
-                if (itemInSlot != null && itemInSlot.item == item && itemInSlot.count < item.maxStack)
+                if (itemInSlot != null && AreSameStackType(itemInSlot.item, item) && itemInSlot.count < item.maxStack)
                 {
                     itemInSlot.count++;
                     itemInSlot.RefreshCount();
@@ -575,6 +619,9 @@ public class InventoryManager : MonoBehaviour
         {
             InventorySlot slot = inventorySlots[i];
             if (slot == null) continue;
+
+            if (IsMainInventorySlot(slot.transform) != shouldUseMainInventory)
+                continue;
 
             InventoryItem itemInSlot = slot.GetComponentInChildren<InventoryItem>();
 
@@ -596,6 +643,28 @@ public class InventoryManager : MonoBehaviour
 
         Debug.LogWarning("Inventaris Penuh!");
         return false;
+    }
+
+    private bool AreSameStackType(Item left, Item right)
+    {
+        if (left == null || right == null) return false;
+        if (left.toolType != right.toolType) return false;
+
+        bool leftIsSeed = left.linkedCropData != null;
+        bool rightIsSeed = right.linkedCropData != null;
+        if (leftIsSeed != rightIsSeed) return false;
+
+        bool leftIsHarvest = left.linkedHarvestCropData != null;
+        bool rightIsHarvest = right.linkedHarvestCropData != null;
+        if (leftIsHarvest != rightIsHarvest) return false;
+
+        if (leftIsSeed)
+            return left.linkedCropData == right.linkedCropData;
+
+        if (leftIsHarvest)
+            return left.linkedHarvestCropData == right.linkedHarvestCropData;
+
+        return left == right;
     }
 
     private void SpawnNewItemUI(Item item, InventorySlot slot)
