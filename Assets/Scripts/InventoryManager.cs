@@ -232,7 +232,7 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.GetSeedName();
-        generated.image = crop.spriteStage1;
+        generated.image = crop.inventoryIcon != null ? crop.inventoryIcon : (crop.spriteStage1 != null ? crop.spriteStage1 : crop.spriteHarvest);
         generated.isStackable = true;
         generated.maxStack = 64;
         generated.linkedCropData = crop; // penanda: ini item bibit, boleh diklik buat pilih tanam
@@ -247,7 +247,7 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.plantName;
-        generated.image = crop.toolIcon;
+        generated.image = crop.toolIcon != null ? crop.toolIcon : crop.inventoryIcon;
         generated.isStackable = false;
         generated.maxStack = 1;
         generated.toolType = crop.toolType;

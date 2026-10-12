@@ -24,11 +24,16 @@ public class InventoryTabManager : MonoBehaviour
     [SerializeField] private Color activeTabColor = new Color(1f, 1f, 1f, 1f);
     [SerializeField] private Color inactiveTabColor = new Color(0.7f, 0.7f, 0.7f, 0.6f);
 
+    public static InventoryTabManager Instance { get; private set; }
+
     private TabCategory activeCategory = TabCategory.All;
+    public TabCategory CurrentCategory => activeCategory;
+    public bool IsAllTabActive => activeCategory == TabCategory.All;
     private InventorySlot[] allSlots;
 
     private void Awake()
     {
+        Instance = this;
         FindGridContainerIfNull();
         FindTabButtonsIfNull();
     }
@@ -100,8 +105,17 @@ public class InventoryTabManager : MonoBehaviour
             if (itemUI.transform.parent != slot.transform)
             {
                 itemUI.transform.SetParent(slot.transform, false);
-                itemUI.transform.localPosition = Vector3.zero;
-                itemUI.transform.localScale = Vector3.one;
+            }
+
+            RectTransform rt = itemUI.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = new Vector2(4f, 4f);
+                rt.offsetMax = new Vector2(-4f, -4f);
+                rt.localPosition = Vector3.zero;
+                rt.localScale = Vector3.one;
             }
         }
     }
@@ -113,6 +127,9 @@ public class InventoryTabManager : MonoBehaviour
     {
         if (item == null) return false;
 
+        bool isBibit = item.linkedCropData != null || (item.itemName != null && item.itemName.ToLower().Contains("bibit"));
+        bool isTool = item.toolType != ToolType.None;
+
         switch (category)
         {
             case TabCategory.All:
@@ -120,13 +137,13 @@ public class InventoryTabManager : MonoBehaviour
                 return true;
 
             case TabCategory.Bibit:
-                return item.linkedCropData != null || (item.itemName != null && item.itemName.ToLower().Contains("bibit"));
+                return isBibit;
 
             case TabCategory.HasilPanen:
-                return item.linkedHarvestCropData != null;
+                return !isBibit && !isTool;
 
             case TabCategory.Tools:
-                return item.toolType != ToolType.None;
+                return isTool;
 
             default:
                 return false;

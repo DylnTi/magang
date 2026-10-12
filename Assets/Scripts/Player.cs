@@ -17,7 +17,7 @@ public class Player : MonoBehaviour
     [SerializeField] private float moveSpeed = 3.5f;
 
     [Header("Referensi Visual (opsional)")]
-    [Tooltip("SpriteRenderer pemain, dipakai untuk membalik arah hadap (flip) kiri/kanan")]
+    [Tooltip("SpriteRenderer pemain; arah kiri/kanan berasal dari clip animasi")]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Tooltip("Animator pemain (opsional). Kalau diisi, script otomatis kirim parameter " +
@@ -101,9 +101,7 @@ public class Player : MonoBehaviour
     private void UpdateSpriteFlip()
     {
         if (spriteRenderer == null) return;
-        if (Mathf.Abs(moveInput.x) < 0.01f) return; // tidak gerak horizontal, jangan ubah flip
-
-        spriteRenderer.flipX = moveInput.x < 0f;
+        spriteRenderer.flipX = false;
     }
 
     /// <summary>

@@ -1,16 +1,9 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using TMPro;
 
-public class InventorySlot : MonoBehaviour, IDropHandler
+public class InventorySlot : MonoBehaviour, IDropHandler, IPointerClickHandler
 {
-    [Header("UI Component (Opsional untuk Tab System)")]
-    [SerializeField] private Image itemIcon;
-    [SerializeField] private TextMeshProUGUI countText;
-
-    private ItemData currentItemData;
-    private int currentQuantity;
-
     private void Awake()
     {
         Image slotBackground = GetComponent<Image>();
@@ -31,79 +24,43 @@ public class InventorySlot : MonoBehaviour, IDropHandler
         }
     }
 
-    private bool IsInsideMainInventory()
+    public bool IsInsideMainInventory()
     {
         for (Transform current = transform.parent; current != null; current = current.parent)
         {
-            if (current.name == "Main Inventory" || current.name.StartsWith("Group-MainInventory") || current.name.StartsWith("Grup-MainInventory"))
+            if (current.name == "Main Inventory" ||
+                current.name.StartsWith("Group-MainInventory") ||
+                current.name.StartsWith("Grup-MainInventory") ||
+                current.name.Contains("PanelBackground") ||
+                current.name.Contains("InventoryMenu"))
                 return true;
         }
 
         return false;
     }
 
-    /// <summary>
-    /// Update tampilan slot dengan data item & jumlah (Support Tab System)
-    /// </summary>
-    public void UpdateSlot(ItemData item, int amount)
-    {
-        currentItemData = item;
-        currentQuantity = amount;
-
-        if (itemIcon == null)
-            itemIcon = transform.Find("ItemIcon")?.GetComponent<Image>();
-
-        if (countText == null)
-            countText = transform.Find("CountText")?.GetComponent<TextMeshProUGUI>();
-
-        if (item != null && amount > 0)
-        {
-            if (itemIcon != null)
-            {
-                itemIcon.sprite = item.icon;
-                itemIcon.enabled = true;
-                itemIcon.preserveAspect = true;
-            }
-
-            if (countText != null)
-            {
-                countText.text = amount > 1 ? amount.ToString() : "";
-                countText.enabled = amount > 1;
-            }
-        }
-        else
-        {
-            ClearSlotData();
-        }
-    }
-
-    public void ClearSlotData()
-    {
-        currentItemData = null;
-        currentQuantity = 0;
-
-        if (itemIcon != null)
-        {
-            itemIcon.sprite = null;
-            itemIcon.enabled = false;
-        }
-
-        if (countText != null)
-        {
-            countText.text = "";
-            countText.enabled = false;
-        }
-    }
-
     public void OnDrop(PointerEventData eventData)
     {
-        GameObject dropped = eventData.pointerDrag;
-        InventoryItem draggableItem = dropped?.GetComponent<InventoryItem>();
+        if (IsInsideMainInventory() && InventoryTabManager.Instance != null && !InventoryTabManager.Instance.IsAllTabActive)
+        {
+            Debug.Log($"[Inventory] Tidak bisa menaruh item di tab '{InventoryTabManager.Instance.CurrentCategory}'! Silakan taruh di tab Semua (All).");
+            return;
+        }
 
-        // Lepas item ke slot jika slot masih kosong
-        if (transform.childCount == 0 && draggableItem != null)
+        GameObject dropped = eventData.pointerDrag;
+        InventoryItem draggableItem = dropped != null ? dropped.GetComponent<InventoryItem>() : null;
+        InventoryItem existingItem = GetComponentInChildren<InventoryItem>();
+
+        if (draggableItem != null && (existingItem == null || existingItem.item == null))
         {
             draggableItem.parentAfterDrag = transform;
         }
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        InventoryItem slotItem = GetComponentInChildren<InventoryItem>();
+        if (slotItem == null || slotItem.item == null)
+            InventoryItem.ClearSelection();
     }
 }
