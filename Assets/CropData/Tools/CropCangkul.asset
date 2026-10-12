@@ -16,6 +16,10 @@ MonoBehaviour:
   plantName: Cangkul
   seedName: Cangkul
   harvestName: Cangkul
+  sellPrice: 10
+  seedPrice: 5
+  unlockPrice: 100
+  ispuReductionOnPlant: 1
   growthDuration: 20
   ispuSensitivity: 0.5
   spriteStage1: {fileID: -1171790437229086565, guid: 7663cb20d55f21240b50067f33b2921f, type: 3}
@@ -23,4 +27,5 @@ MonoBehaviour:
   spriteStage3: {fileID: -1171790437229086565, guid: 7663cb20d55f21240b50067f33b2921f, type: 3}
   spriteHarvest: {fileID: -1171790437229086565, guid: 7663cb20d55f21240b50067f33b2921f, type: 3}
   inventoryIcon: {fileID: -1171790437229086565, guid: 7663cb20d55f21240b50067f33b2921f, type: 3}
-  toolIcon: {fileID: -1171790437229086565, guid: 7663cb20d55f21240b50067f33b2921f, type: 3}
+  seedInventoryIcon: {fileID: 0}
+  toolIcon: {fileID: 7145226986620983365, guid: 3b0519cf203fd2f4c9a67e916ac14f28, type: 3}
