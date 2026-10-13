@@ -16,10 +16,16 @@ MonoBehaviour:
   plantName: Jahe
   seedName: Bibit Jahe
   harvestName: Jahe
-  growthDuration: 20
-  ispuSensitivity: 0.5
+  seedPrice: 10
+  harvestPrice: 40
+  growthDuration: 40
+  ispuSensitivity: 0.104
+  ispuReductionWhenWatered: 1
+  ispuReductionOnHarvest: 1
+  ispuIncreaseWhenNotWatered: 3
   spriteStage1: {fileID: 4249403926242105237, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage2: {fileID: 3190860762576069632, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage3: {fileID: -2889786211881916811, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteHarvest: {fileID: 8229632746944016726, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   inventoryIcon: {fileID: 1826120566705114775, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  toolIcon: {fileID: 0}

@@ -16,8 +16,13 @@ MonoBehaviour:
   plantName: Kumis Kucing
   seedName: Bibit Kumis Kucing
   harvestName: Kumis Kucing
+  seedPrice: 5
+  harvestPrice: 10
   growthDuration: 20
-  ispuSensitivity: 0.5
+  ispuSensitivity: 0.063
+  ispuReductionWhenWatered: 1
+  ispuReductionOnHarvest: 1
+  ispuIncreaseWhenNotWatered: 3
   spriteStage1: {fileID: 3455654260533010301, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage2: {fileID: 8130609091244803276, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage3: {fileID: 5932650367330554069, guid: 37bc7f80b6933824396071d281e9a024, type: 3}

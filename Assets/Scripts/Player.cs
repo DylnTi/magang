@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -24,8 +25,12 @@ public class Player : MonoBehaviour
              "float MoveX, float MoveY, dan bool IsMoving — cocok untuk Blend Tree gaya Stardew Valley")]
     [SerializeField] private Animator animator;
 
+    [Header("Animasi Aksi")]
+    [SerializeField, Min(0.1f)] private float wateringActionDuration = 0.8f;
+
     private Rigidbody2D rb;
     private Vector2 moveInput;
+    private Coroutine wateringActionRoutine;
 
     /// <summary>Arah hadap terakhir pemain (berguna untuk sistem interaksi/animasi idle).</summary>
     public Vector2 FacingDirection { get; private set; } = Vector2.down;
@@ -48,6 +53,13 @@ public class Player : MonoBehaviour
 
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
         if (animator == null) animator = GetComponent<Animator>();
+
+        Animation legacyAnimation = GetComponent<Animation>();
+        if (legacyAnimation != null)
+        {
+            legacyAnimation.Stop();
+            legacyAnimation.enabled = false;
+        }
     }
 
     private void Update()
@@ -96,6 +108,29 @@ public class Player : MonoBehaviour
         animator.SetFloat("MoveX", moveInput.x);
         animator.SetFloat("MoveY", moveInput.y);
         animator.SetBool("IsMoving", moveInput.sqrMagnitude > 0.01f);
+    }
+
+    public void PlayWateringAnimation()
+    {
+        if (animator == null) return;
+
+        if (wateringActionRoutine != null)
+            StopCoroutine(wateringActionRoutine);
+
+        animator.ResetTrigger("WateringAction");
+        animator.SetBool("IsWatering", true);
+        animator.SetTrigger("WateringAction");
+        wateringActionRoutine = StartCoroutine(EndWateringAction());
+    }
+
+    private IEnumerator EndWateringAction()
+    {
+        yield return new WaitForSeconds(wateringActionDuration);
+
+        if (animator != null)
+            animator.SetBool("IsWatering", false);
+
+        wateringActionRoutine = null;
     }
 
     private void UpdateSpriteFlip()

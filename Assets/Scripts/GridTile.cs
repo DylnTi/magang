@@ -27,10 +27,8 @@ public class GridTile : MonoBehaviour
     [Tooltip("Jarak maksimal player ke pusat petak yang bisa dicangkul, ditanami, atau disiram.")]
     [SerializeField] private float interactionRange = 1.25f;
 
-    [Header("Warna Efek Polusi (opsional)")]
-    [SerializeField] private Color polutedColor = new Color(0.55f, 0.55f, 0.5f, 1f);
     [Tooltip("Warna tanah setelah tanaman disiram.")]
-    [SerializeField] private Color wateredSoilColor = new Color(0.42f, 0.23f, 0.1f, 1f);
+    [SerializeField] private Color wateredSoilColor = new Color(0.81f, 0.65f, 0.53f, 1f);
     private Color originalSoilColor;
 
     // --- State tile saat ini ---
@@ -119,6 +117,30 @@ public class GridTile : MonoBehaviour
     }
 
     public bool IsFullyGrown => isPlanted && currentStage >= CropData.TotalStages - 1;
+    public bool HasLivingPlant => isPlanted && cropData != null;
+
+    public int BeginNewDay()
+    {
+        if (!HasLivingPlant)
+        {
+            isWatered = false;
+            RefreshSoilVisual();
+            return 0;
+        }
+
+        int ispuIncrease = isWatered ? 0 : cropData.ispuIncreaseWhenNotWatered;
+        isWatered = false;
+        RefreshSoilVisual();
+        return ispuIncrease;
+    }
+
+    public void WaterFromRain()
+    {
+        if (!isTilled) return;
+
+        isWatered = true;
+        RefreshSoilVisual();
+    }
 
     private void Awake()
     {
@@ -140,15 +162,11 @@ public class GridTile : MonoBehaviour
 
     private void OnEnable()
     {
-        ISPUManager.OnISPUChanged += HandleISPUChanged;
-
-        if (ISPUManager.Instance != null)
-            HandleISPUChanged(ISPUManager.Instance.CurrentISPU, ISPUManager.Instance.GetStatusText(ISPUManager.Instance.CurrentISPU));
+        RefreshSoilVisual();
     }
 
     private void OnDisable()
     {
-        ISPUManager.OnISPUChanged -= HandleISPUChanged;
     }
 
     // ---------------------------------------------------------------
@@ -242,6 +260,10 @@ public class GridTile : MonoBehaviour
     {
         if (isPlanted) return;
         isTilled = true;
+        isWatered = EnvironmentalEventManager.Instance != null
+            && EnvironmentalEventManager.Instance.CurrentEvent != null
+            && EnvironmentalEventManager.Instance.CurrentEvent.watersAllPlants;
+
         if (soilRenderer != null)
         {
             if (tilledSoilSprite != null)
@@ -249,7 +271,7 @@ public class GridTile : MonoBehaviour
             else
                 Debug.LogWarning($"[GridTile] Sprite petak tercangkul belum diisi pada {name}.");
 
-            soilRenderer.color = originalSoilColor;
+            RefreshSoilVisual();
         }
         Debug.Log("Lahan sudah dicangkul.");
     }
@@ -275,7 +297,6 @@ public class GridTile : MonoBehaviour
 
         cropData = cropToPlant;
         isPlanted = true;
-        isWatered = false;
         hasCompost = false;
         currentStage = 0;
         growthTimer = 0f;
@@ -299,7 +320,11 @@ public class GridTile : MonoBehaviour
         }
 
         isWatered = true;
-        RefreshPollutionVisual();
+        RefreshSoilVisual();
+        if (Player.Instance != null)
+            Player.Instance.PlayWateringAnimation();
+        if (ISPUManager.Instance != null && cropData != null)
+            ISPUManager.Instance.ReduceISPU(cropData.ispuReductionWhenWatered);
         Debug.Log($"[GridTile] Tanaman di petak {name} sudah disiram. Pertumbuhan dimulai.");
     }
 
@@ -311,7 +336,7 @@ public class GridTile : MonoBehaviour
         if (CompostBin.Instance.TryConsumeCompost())
         {
             hasCompost = true;
-            RefreshPollutionVisual(); // kompos baru diberikan -> langsung hapus efek polusi jika ada
+            RefreshSoilVisual();
         }
     }
 
@@ -326,6 +351,8 @@ public class GridTile : MonoBehaviour
 
     private void Harvest(bool spawnWorldItem)
     {
+        CropData harvestedCrop = cropData;
+
         if (InventoryManager.Instance != null && cropData != null)
         {
             if (spawnWorldItem)
@@ -339,6 +366,9 @@ public class GridTile : MonoBehaviour
                 InventoryManager.Instance.AddHarvest(cropData, 1);
             }
         }
+
+        if (ISPUManager.Instance != null && harvestedCrop != null)
+            ISPUManager.Instance.ReduceISPU(harvestedCrop.ispuReductionOnHarvest);
 
         cropData = null;
         isPlanted = false;
@@ -372,8 +402,12 @@ public class GridTile : MonoBehaviour
             ? 1f
             : ISPUManager.Instance.GetGrowthMultiplier(cropData.ispuSensitivity);
 
-        // Growth Speed = Base Speed * (HasCompost ? 1.5f : 1.0f) * ISPUMultiplier
-        float growthSpeed = baseSpeed * soilMultiplier * ispuMultiplier;
+        float eventMultiplier = EnvironmentalEventManager.Instance != null
+            ? EnvironmentalEventManager.Instance.CurrentGrowthMultiplier
+            : 1f;
+
+        // Growth Speed = Base * Kompos * ISPU * Event
+        float growthSpeed = baseSpeed * soilMultiplier * ispuMultiplier * eventMultiplier;
 
         growthTimer += Time.deltaTime * growthSpeed;
         if (growthTimer >= cropData.growthDuration)
@@ -408,19 +442,10 @@ public class GridTile : MonoBehaviour
     // EFEK VISUAL POLUSI
     // ---------------------------------------------------------------
 
-    private void HandleISPUChanged(int newISPU, string statusText) => RefreshPollutionVisual();
-
-    private void RefreshPollutionVisual()
+    private void RefreshSoilVisual()
     {
         if (soilRenderer == null) return;
 
-        if (isWatered)
-        {
-            soilRenderer.color = wateredSoilColor;
-            return;
-        }
-
-        bool showPollution = ISPUManager.Instance != null && ISPUManager.Instance.IsAirPoor && !hasCompost;
-        soilRenderer.color = showPollution ? polutedColor : originalSoilColor;
+        soilRenderer.color = isWatered ? wateredSoilColor : originalSoilColor;
     }
 }

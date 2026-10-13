@@ -27,9 +27,20 @@ public class CropDataEditor : Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("harvestName"), new GUIContent("Harvest Name"));
 
             EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("Ekonomi", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("seedPrice"), new GUIContent("Harga Bibit"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("harvestPrice"), new GUIContent("Harga Panen"));
+
+            EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Pertumbuhan", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("growthDuration"), new GUIContent("Growth Duration"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuSensitivity"), new GUIContent("ISPU Sensitivity"));
+
+            EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("Pengurangan ISPU", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuReductionWhenWatered"), new GUIContent("Saat Disiram"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuReductionOnHarvest"), new GUIContent("Saat Panen"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuIncreaseWhenNotWatered"), new GUIContent("Naik Jika Tidak Disiram"));
 
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Sprite per Stage (di atas tanah)", EditorStyles.boldLabel);

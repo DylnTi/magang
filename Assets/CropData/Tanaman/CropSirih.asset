@@ -16,10 +16,16 @@ MonoBehaviour:
   plantName: Sirih
   seedName: Bibit Sirih
   harvestName: Sirih
+  seedPrice: 7
+  harvestPrice: 14
   growthDuration: 20
-  ispuSensitivity: 0.5
+  ispuSensitivity: 0.069
+  ispuReductionWhenWatered: 1
+  ispuReductionOnHarvest: 1
+  ispuIncreaseWhenNotWatered: 3
   spriteStage1: {fileID: -7045618863827995847, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage2: {fileID: 8819440058779340312, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage3: {fileID: -6304462670440882108, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteHarvest: {fileID: 7908433573286757647, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   inventoryIcon: {fileID: -8720697680224336129, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  toolIcon: {fileID: 0}

@@ -16,10 +16,16 @@ MonoBehaviour:
   plantName: Temulawak
   seedName: Bibit Temulawak
   harvestName: Temulawak
+  seedPrice: 10
+  harvestPrice: 20
   growthDuration: 20
-  ispuSensitivity: 0.5
+  ispuSensitivity: 0.057
+  ispuReductionWhenWatered: 1
+  ispuReductionOnHarvest: 1
+  ispuIncreaseWhenNotWatered: 3
   spriteStage1: {fileID: -6471986522541490569, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage2: {fileID: 2375029432974880439, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage3: {fileID: -5873932905384006519, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteHarvest: {fileID: 7904731751914442689, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   inventoryIcon: {fileID: -3253506317155793187, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  toolIcon: {fileID: 0}

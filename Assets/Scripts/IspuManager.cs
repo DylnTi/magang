@@ -1,28 +1,20 @@
 using System;
-using System.Collections;
 using UnityEngine;
 
 /// <summary>
 /// Singleton pengelola nilai ISPU (0-500). Letakkan di GameObject "ISPUManager" pada Managers.
-/// Menyiarkan perubahan lewat OnISPUChanged(int newISPU, string statusText) ke UIManager & GridTile.
+/// Menyiarkan perubahan lewat OnISPUChanged(float newISPU, string statusText) ke UI dan indikator ISPU.
 /// </summary>
 public class ISPUManager : MonoBehaviour
 {
     public static ISPUManager Instance { get; private set; }
 
     [Header("Nilai ISPU (0-500)")]
-    [SerializeField, Range(0, 500)] private int currentISPU = 50;
-    public int CurrentISPU => currentISPU;
-
-    [Header("Perubahan Berkala")]
-    [Tooltip("Jeda waktu (detik) antar perubahan ISPU otomatis")]
-    [SerializeField] private float updateInterval = 15f;
-
-    [Tooltip("Perubahan acak maksimum tiap tick (naik/turun)")]
-    [SerializeField] private int maxChangePerTick = 30;
+    [SerializeField, Range(0f, 500f)] private float currentISPU = 50f;
+    public float CurrentISPU => currentISPU;
 
     /// <summary>Event global: dipanggil tiap kali ISPU berubah. (newISPU, statusText)</summary>
-    public static event Action<int, string> OnISPUChanged;
+    public static event Action<float, string> OnISPUChanged;
 
     private void Awake()
     {
@@ -38,25 +30,25 @@ public class ISPUManager : MonoBehaviour
     private void Start()
     {
         Broadcast(); // kirim nilai awal agar UI & tile langsung tersinkron
-        StartCoroutine(ISPULoop());
-    }
-
-    private IEnumerator ISPULoop()
-    {
-        var wait = new WaitForSeconds(updateInterval);
-        while (true)
-        {
-            yield return wait;
-            int delta = UnityEngine.Random.Range(-maxChangePerTick, maxChangePerTick + 1);
-            SetISPU(currentISPU + delta);
-        }
     }
 
     /// <summary>Set nilai ISPU langsung (misal dipicu event gameplay lain) dan siarkan perubahannya.</summary>
-    public void SetISPU(int value)
+    public void SetISPU(float value)
     {
         currentISPU = Mathf.Clamp(value, 0, 500);
         Broadcast();
+    }
+
+    public void ReduceISPU(int amount)
+    {
+        if (amount <= 0) return;
+        SetISPU(currentISPU - amount);
+    }
+
+    public void ChangeISPU(float amount)
+    {
+        if (Mathf.Approximately(amount, 0f)) return;
+        SetISPU(currentISPU + amount);
     }
 
     private void Broadcast()
@@ -65,7 +57,7 @@ public class ISPUManager : MonoBehaviour
     }
 
     /// <summary>Kategori status ISPU: Baik / Sedang / Tidak Sehat / Berbahaya.</summary>
-    public string GetStatusText(int value)
+    public string GetStatusText(float value)
     {
         if (value <= 100) return "Baik";
         if (value <= 200) return "Sedang";

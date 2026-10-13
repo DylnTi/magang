@@ -15,6 +15,10 @@ public class CropData : ScriptableObject
     public string seedName;
     public string harvestName;
 
+    [Header("Ekonomi")]
+    [Min(0)] public int seedPrice = 5;
+    [Min(0)] public int harvestPrice = 10;
+
     [Header("Pertumbuhan")]
     [Tooltip("Waktu (detik) tanaman untuk naik satu stage pertumbuhan")]
     public float growthDuration = 20f;
@@ -22,6 +26,11 @@ public class CropData : ScriptableObject
     [Range(0f, 1f)]
     [Tooltip("0 = tidak terpengaruh ISPU, 1 = paling terdampak polusi udara")]
     public float ispuSensitivity = 0.5f;
+
+    [Header("Pengurangan ISPU")]
+    [Min(0)] public int ispuReductionWhenWatered = 2;
+    [Min(0)] public int ispuReductionOnHarvest = 5;
+    [Min(0)] public int ispuIncreaseWhenNotWatered = 3;
 
     [Header("Sprite per Stage (di atas tanah)")]
     public Sprite spriteStage1;  // bibit / baru ditanam
