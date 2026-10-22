@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -41,3 +41,30 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 1256482809
+    locked: 0
+  - name: GameWorld
+    uniqueID: 2601104767
+    locked: 0
+  - name: Awan Baik
+    uniqueID: 2924885671
+    locked: 0
+  - name: Rain Effect
+    uniqueID: 506887685
+    locked: 0
+  - name: UI
+    uniqueID: 1313500435
+    locked: 0
+  - name: Awan Buruk
+    uniqueID: 2554247245
+    locked: 0
+  - name: Awan Asam
+    uniqueID: 208826721
+    locked: 0
+  - name: Hujan Asam
+    uniqueID: 267416757
+    locked: 0
+  m_RenderingLayers:
+  - Default
+  m_MigratedRenderPipelines: []

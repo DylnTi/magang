@@ -20,6 +20,7 @@ public class CropDataEditor : Editor
         {
             EditorGUILayout.HelpBox("Data ini dipakai sebagai alat. Isi satu gambar alat saja.", MessageType.Info);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("toolIcon"), new GUIContent("Tool Icon"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("toolSellPrice"), new GUIContent("Harga Jual Alat"));
         }
         else
         {
@@ -37,10 +38,15 @@ public class CropDataEditor : Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuSensitivity"), new GUIContent("ISPU Sensitivity"));
 
             EditorGUILayout.Space(8);
-            EditorGUILayout.LabelField("Pengurangan ISPU", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Perubahan ISPU", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuReductionWhenWatered"), new GUIContent("Saat Disiram"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuReductionOnHarvest"), new GUIContent("Saat Panen"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuIncreaseWhenNotWatered"), new GUIContent("Naik Jika Tidak Disiram"));
+
+            EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("Ketahanan Tanpa Air", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("unwateredTimeLimit"), new GUIContent("Batas Waktu"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("unwateredTimeUnit"), new GUIContent("Satuan Waktu"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxWateringsPerDay"), new GUIContent("Maks. Siram per Hari"));
 
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Sprite per Stage (di atas tanah)", EditorStyles.boldLabel);
@@ -48,10 +54,12 @@ public class CropDataEditor : Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteStage2"), new GUIContent("Sprite Stage 2"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteStage3"), new GUIContent("Sprite Stage 3"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteHarvest"), new GUIContent("Sprite Harvest"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("deadSprite"), new GUIContent("Sprite Tanaman Mati"));
 
             EditorGUILayout.Space(8);
-            EditorGUILayout.LabelField("Icon Hasil Panen", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("inventoryIcon"), new GUIContent("Inventory Icon"));
+            EditorGUILayout.LabelField("Icon Inventory", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("seedInventoryIcon"), new GUIContent("Icon Bibit"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("harvestInventoryIcon"), new GUIContent("Icon Hasil Panen"));
         }
 
         serializedObject.ApplyModifiedProperties();

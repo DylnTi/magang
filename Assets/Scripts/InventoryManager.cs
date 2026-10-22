@@ -9,6 +9,7 @@ public class InventoryManager : MonoBehaviour
     // Events untuk sinkronisasi dengan UI
     public static event Action<CropData, int> OnSeedCountChanged;
     public static event Action<CropData, int> OnHarvestCountChanged;
+    public static event Action<CropData, int> OnHarvestCollected;
 
     [Header("Drag & Drop UI Setup")]
     [Tooltip("Daftar seluruh slot UI (Toolbar & Main Inventory)")]
@@ -34,6 +35,7 @@ public class InventoryManager : MonoBehaviour
     // Storage Dictionary untuk sistem tanaman & panen
     private readonly Dictionary<CropData, int> seedInventory = new Dictionary<CropData, int>();
     private readonly Dictionary<CropData, int> harvestInventory = new Dictionary<CropData, int>();
+    private readonly Dictionary<CropData, Queue<float>> harvestQualityByCrop = new Dictionary<CropData, Queue<float>>();
 
     // Cache: 1 CropData = 1 Item "bayangan" yang dipakai UI drag & drop, dibuat otomatis sekali saja
     private readonly Dictionary<CropData, Item> cropToItemCache = new Dictionary<CropData, Item>();
@@ -111,7 +113,7 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
-    public bool RemoveSeed(CropData crop, int amount = 1)
+    public bool RemoveSeed(CropData crop, int amount = 1, InventoryItem preferredSlotItem = null)
     {
         if (crop == null || !seedInventory.ContainsKey(crop) || seedInventory[crop] < amount)
             return false;
@@ -125,7 +127,17 @@ public class InventoryManager : MonoBehaviour
         OnSeedCountChanged?.Invoke(crop, seedInventory.ContainsKey(crop) ? seedInventory[crop] : 0);
 
         // Kurangi juga tampilannya di Toolbar
-        RemoveItemFromSlots(GetOrCreateSeedItemForCrop(crop), amount);
+        Item seedItem = GetOrCreateSeedItemForCrop(crop);
+        if (preferredSlotItem != null && preferredSlotItem.item == seedItem)
+        {
+            preferredSlotItem.count -= amount;
+            if (preferredSlotItem.count <= 0)
+                Destroy(preferredSlotItem.gameObject);
+        }
+        else
+        {
+            RemoveItemFromSlots(seedItem, amount);
+        }
 
         return true;
     }
@@ -149,7 +161,7 @@ public class InventoryManager : MonoBehaviour
     /// Dipanggil GridTile.Harvest(). Update dictionary lama (buat sistem lain yang masih
     /// baca AllHarvests/GetHarvestCount) SEKALIGUS taruh item-nya ke slot UI drag & drop.
     /// </summary>
-    public void AddHarvest(CropData crop, int amount = 1)
+    public void AddHarvest(CropData crop, int amount = 1, float qualityMultiplier = 1f)
     {
         if (crop == null || amount <= 0) return;
 
@@ -159,6 +171,8 @@ public class InventoryManager : MonoBehaviour
             harvestInventory[crop] = amount;
 
         OnHarvestCountChanged?.Invoke(crop, harvestInventory[crop]);
+        AddHarvestQuality(crop, amount, qualityMultiplier);
+        OnHarvestCollected?.Invoke(crop, amount);
 
         // --- Jembatan ke sistem drag & drop ---
         Item item = GetOrCreateItemForCrop(crop);
@@ -173,8 +187,183 @@ public class InventoryManager : MonoBehaviour
         return harvestInventory.TryGetValue(crop, out int count) ? count : 0;
     }
 
+    public bool TryGetHarvestCrop(Item item, out CropData crop)
+    {
+        foreach (KeyValuePair<CropData, Item> entry in cropToItemCache)
+        {
+            if (entry.Value == item)
+            {
+                crop = entry.Key;
+                return true;
+            }
+        }
+
+        crop = null;
+        return false;
+    }
+
+    public int GetHarvestSellTotal(CropData crop, int amount)
+    {
+        if (crop == null || amount <= 0)
+            return 0;
+
+        float qualityTotal = 0f;
+        if (harvestQualityByCrop.TryGetValue(crop, out Queue<float> qualities) && qualities.Count > 0)
+        {
+            int counted = 0;
+            foreach (float quality in qualities)
+            {
+                if (counted >= amount) break;
+                qualityTotal += quality;
+                counted++;
+            }
+
+            if (counted < amount)
+                qualityTotal += amount - counted;
+        }
+        else
+        {
+            qualityTotal = amount;
+        }
+
+        return Mathf.Max(0, Mathf.RoundToInt(Mathf.Max(0, crop.harvestPrice) * qualityTotal));
+    }
+
+    public bool RemoveHarvest(CropData crop, int amount = 1, InventoryItem preferredSlotItem = null)
+    {
+        if (crop == null || amount <= 0 || !harvestInventory.TryGetValue(crop, out int count) || count < amount)
+            return false;
+
+        count -= amount;
+        if (count == 0)
+            harvestInventory.Remove(crop);
+        else
+            harvestInventory[crop] = count;
+
+        OnHarvestCountChanged?.Invoke(crop, count);
+        if (harvestQualityByCrop.TryGetValue(crop, out Queue<float> qualities))
+        {
+            for (int i = 0; i < amount && qualities.Count > 0; i++)
+                qualities.Dequeue();
+
+            if (qualities.Count == 0)
+                harvestQualityByCrop.Remove(crop);
+        }
+
+        Item harvestItem = GetOrCreateItemForCrop(crop);
+        if (preferredSlotItem != null && preferredSlotItem.item == harvestItem)
+        {
+            preferredSlotItem.count -= amount;
+            if (preferredSlotItem.count <= 0)
+                Destroy(preferredSlotItem.gameObject);
+        }
+        else
+        {
+            RemoveItemFromSlots(harvestItem, amount);
+        }
+
+        return true;
+    }
+
+    public bool RemoveTool(Item item, InventoryItem preferredSlotItem = null)
+    {
+        if (item == null
+            || (item.toolType == ToolType.None
+                && (item.linkedToolCropData == null || item.linkedToolCropData.toolType == ToolType.None)))
+            return false;
+
+        InventoryItem slotItem = preferredSlotItem != null && preferredSlotItem.item == item
+            ? preferredSlotItem
+            : FindInventoryItem(item);
+        if (slotItem == null)
+            return false;
+
+        if (slotItem == preferredSlotItem)
+            slotItem.count = 0;
+        else
+            slotItem.count--;
+
+        if (slotItem.count <= 0)
+            Destroy(slotItem.gameObject);
+
+        return true;
+    }
+
+    private InventoryItem FindInventoryItem(Item item)
+    {
+        if (inventorySlots == null)
+            return null;
+
+        foreach (InventorySlot slot in inventorySlots)
+        {
+            if (slot == null)
+                continue;
+
+            InventoryItem itemInSlot = slot.GetComponentInChildren<InventoryItem>();
+            if (itemInSlot != null && itemInSlot.item == item)
+                return itemInSlot;
+        }
+
+        return null;
+    }
+
+    public int GetItemCount(Item item)
+    {
+        if (item == null || inventorySlots == null)
+            return 0;
+
+        int count = 0;
+        foreach (InventorySlot slot in inventorySlots)
+        {
+            if (slot == null) continue;
+            InventoryItem slotItem = slot.GetComponentInChildren<InventoryItem>();
+            if (slotItem != null && slotItem.item == item)
+                count += slotItem.count;
+        }
+
+        return count;
+    }
+
+    public bool TryConsumeItem(Item item, int amount = 1)
+    {
+        if (item == null || amount <= 0 || inventorySlots == null)
+            return false;
+
+        int available = 0;
+        foreach (InventorySlot slot in inventorySlots)
+        {
+            if (slot == null) continue;
+            InventoryItem slotItem = slot.GetComponentInChildren<InventoryItem>();
+            if (slotItem != null && slotItem.item == item)
+                available += slotItem.count;
+        }
+
+        if (available < amount)
+            return false;
+
+        int remaining = amount;
+        foreach (InventorySlot slot in inventorySlots)
+        {
+            if (remaining <= 0) break;
+            if (slot == null) continue;
+
+            InventoryItem slotItem = slot.GetComponentInChildren<InventoryItem>();
+            if (slotItem == null || slotItem.item != item) continue;
+
+            int consumed = Mathf.Min(remaining, slotItem.count);
+            slotItem.count -= consumed;
+            remaining -= consumed;
+            if (slotItem.count <= 0)
+                Destroy(slotItem.gameObject);
+            else
+                slotItem.RefreshCount();
+        }
+
+        return remaining == 0;
+    }
+
     /// <summary>Spawn hasil panen di dekat pemain agar harus diambil lewat tombol Ambil/I.</summary>
-    public bool SpawnHarvestWorldItem(CropData crop, int amount = 1)
+    public bool SpawnHarvestWorldItem(CropData crop, int amount = 1, float qualityMultiplier = 1f)
     {
         if (crop == null || amount <= 0 || worldItemPrefab == null) return false;
 
@@ -186,12 +375,12 @@ public class InventoryManager : MonoBehaviour
         if (worldItem == null)
             worldItem = go.AddComponent<WorldItem>();
 
-        worldItem.SetupHarvest(item, crop, amount);
+        worldItem.SetupHarvest(item, crop, amount, qualityMultiplier);
         return true;
     }
 
     /// <summary>Catat hasil panen setelah item dunia berhasil diambil pemain.</summary>
-    public void RegisterHarvestPickup(CropData crop, int amount = 1)
+    public void RegisterHarvestPickup(CropData crop, int amount = 1, float qualityMultiplier = 1f)
     {
         if (crop == null || amount <= 0) return;
 
@@ -201,6 +390,21 @@ public class InventoryManager : MonoBehaviour
             harvestInventory[crop] = amount;
 
         OnHarvestCountChanged?.Invoke(crop, harvestInventory[crop]);
+        AddHarvestQuality(crop, amount, qualityMultiplier);
+        OnHarvestCollected?.Invoke(crop, amount);
+    }
+
+    private void AddHarvestQuality(CropData crop, int amount, float qualityMultiplier)
+    {
+        if (!harvestQualityByCrop.TryGetValue(crop, out Queue<float> qualities))
+        {
+            qualities = new Queue<float>();
+            harvestQualityByCrop[crop] = qualities;
+        }
+
+        float quality = Mathf.Clamp(qualityMultiplier, 0.1f, 1f);
+        for (int i = 0; i < amount; i++)
+            qualities.Enqueue(quality);
     }
 
     /// <summary>
@@ -214,8 +418,11 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.GetHarvestName();
-        generated.image = crop.inventoryIcon != null ? crop.inventoryIcon : crop.spriteHarvest; // fallback kalau belum diisi
-        generated.isStackable = true;
+        generated.image = crop.toolType != ToolType.None
+            ? crop.GetToolInventoryIcon()
+            : crop.GetHarvestInventoryIcon();
+        generated.toolType = crop.toolType;
+        generated.isStackable = crop.toolType == ToolType.None;
         generated.maxStack = 64;
 
         cropToItemCache[crop] = generated;
@@ -224,7 +431,7 @@ public class InventoryManager : MonoBehaviour
 
     /// <summary>
     /// Sama seperti GetOrCreateItemForCrop, tapi khusus buat BIBIT (dipakai buat tanam, bukan hasil panen).
-    /// Icon-nya pakai spriteStage1 (bibit kecil), dan ditandai linkedCropData supaya bisa DIKLIK buat pilih tanam.
+    /// Icon bibit diambil dari CropData dan ditandai linkedCropData supaya bisa DIKLIK buat pilih tanam.
     /// </summary>
     private Item GetOrCreateSeedItemForCrop(CropData crop)
     {
@@ -232,7 +439,7 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.GetSeedName();
-        generated.image = crop.inventoryIcon != null ? crop.inventoryIcon : (crop.spriteStage1 != null ? crop.spriteStage1 : crop.spriteHarvest);
+        generated.image = crop.GetSeedInventoryIcon();
         generated.isStackable = true;
         generated.maxStack = 64;
         generated.linkedCropData = crop; // penanda: ini item bibit, boleh diklik buat pilih tanam
@@ -247,10 +454,11 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.plantName;
-        generated.image = crop.toolIcon != null ? crop.toolIcon : crop.inventoryIcon;
+        generated.image = crop.GetToolInventoryIcon();
         generated.isStackable = false;
         generated.maxStack = 1;
         generated.toolType = crop.toolType;
+        generated.linkedToolCropData = crop;
 
         if (generated.image == null)
             Debug.LogWarning($"[InventoryManager] Tool Icon untuk {crop.plantName} belum diisi.");

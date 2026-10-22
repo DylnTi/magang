@@ -18,11 +18,6 @@ public class ToolbarToolSlot : MonoBehaviour
         set => tool = value;
     }
 
-    private void OnMouseDown()
-    {
-        SelectThisTool();
-    }
-
     private void Awake()
     {
         Button button = GetComponent<Button>();
@@ -33,6 +28,29 @@ public class ToolbarToolSlot : MonoBehaviour
     /// <summary>Dipanggil dari Button OnClick() di Inspector.</summary>
     public void SelectThisTool()
     {
-        GridTile.SelectTool(tool);
+        InventoryItem inventoryItem = GetComponentInChildren<InventoryItem>();
+        ToolType selectedTool = tool;
+        if (inventoryItem != null && inventoryItem.item != null)
+        {
+            Item item = inventoryItem.item;
+            if (item.linkedToolCropData != null)
+                selectedTool = item.linkedToolCropData.toolType;
+            else if (item.toolType != ToolType.None)
+                selectedTool = item.toolType;
+        }
+
+        if (GridTile.SelectedTool == selectedTool)
+        {
+            InventoryItem.ClearSelection();
+            GridTile.SelectTool(ToolType.None);
+            return;
+        }
+
+        if (inventoryItem != null && inventoryItem.item != null)
+            inventoryItem.SelectForDelete();
+        else
+            InventoryItem.ClearSelection();
+
+        GridTile.SelectTool(selectedTool);
     }
 }

@@ -11,7 +11,7 @@ public class SelectedSeedUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI seedNameText;
 
     [Header("Display")]
-    [SerializeField] private string noSeedText = "Tidak ada bibit dipilih";
+    [SerializeField] private string noSeedText = "Tidak ada dipilih";
 
     private void Awake()
     {
@@ -20,12 +20,15 @@ public class SelectedSeedUI : MonoBehaviour
             seedNameText = GetComponentInChildren<TextMeshProUGUI>();
         }
 
-        if (string.IsNullOrWhiteSpace(noSeedText))
-            noSeedText = "Tidak ada bibit dipilih";
+        if (string.IsNullOrWhiteSpace(noSeedText) || noSeedText == "Tidak ada bibit dipilih")
+            noSeedText = "Tidak ada dipilih";
 
-        seedNameText.enableWordWrapping = false;
-        seedNameText.overflowMode = TextOverflowModes.Overflow;
-        seedNameText.alignment = TextAlignmentOptions.Center;
+        if (seedNameText != null)
+        {
+            seedNameText.enableWordWrapping = false;
+            seedNameText.overflowMode = TextOverflowModes.Overflow;
+            seedNameText.alignment = TextAlignmentOptions.Center;
+        }
 
         RefreshDisplay();
     }
@@ -34,32 +37,44 @@ public class SelectedSeedUI : MonoBehaviour
     {
         GridTile.OnSelectedCropChanged += HandleCropChanged;
         GridTile.OnSelectedToolChanged += HandleToolChanged;
+        InventoryItem.OnSelectionChanged += HandleInventorySelectionChanged;
+        RefreshDisplay();
     }
 
     private void OnDisable()
     {
         GridTile.OnSelectedCropChanged -= HandleCropChanged;
         GridTile.OnSelectedToolChanged -= HandleToolChanged;
+        InventoryItem.OnSelectionChanged -= HandleInventorySelectionChanged;
     }
 
     private void HandleCropChanged(CropData crop) => RefreshDisplay();
     private void HandleToolChanged(ToolType tool) => RefreshDisplay();
+    private void HandleInventorySelectionChanged(InventoryItem item) => RefreshDisplay();
 
     /// <summary>Cek CropData dulu, kalau kosong baru cek ToolType, kalau dua-duanya kosong tampilin teks default.</summary>
     private void RefreshDisplay()
     {
         if (seedNameText == null) return;
 
-        CropData crop = GridTile.SelectedCropToPlant;
         ToolType tool = GridTile.SelectedTool;
+        if (tool != ToolType.None)
+        {
+            seedNameText.text = GridTile.GetToolDisplayName(tool);
+            return;
+        }
 
+        InventoryItem selectedItem = InventoryItem.Selected;
+        if (selectedItem != null && selectedItem.item != null)
+        {
+            seedNameText.text = selectedItem.item.itemName;
+            return;
+        }
+
+        CropData crop = GridTile.SelectedCropToPlant;
         if (crop != null)
         {
             seedNameText.text = crop.GetSeedName();
-        }
-        else if (tool != ToolType.None)
-        {
-            seedNameText.text = GridTile.GetToolDisplayName(tool);
         }
         else
         {

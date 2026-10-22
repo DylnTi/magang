@@ -16,16 +16,19 @@ MonoBehaviour:
   plantName: Kunyit
   seedName: Bibit Kunyit
   harvestName: Kunyit
-  seedPrice: 10
-  harvestPrice: 30
+  seedPrice: 4
+  harvestPrice: 10
   growthDuration: 30
   ispuSensitivity: 0.057
   ispuReductionWhenWatered: 1
-  ispuReductionOnHarvest: 1
   ispuIncreaseWhenNotWatered: 3
+  unwateredTimeLimit: 1
+  unwateredTimeUnit: 1
   spriteStage1: {fileID: 2206615335062913552, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage2: {fileID: -4971509707542235643, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage3: {fileID: -4878022413678335438, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteHarvest: {fileID: -832663876, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
-  inventoryIcon: {fileID: 1826120566705114775, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  deadSprite: {fileID: 934778528523144599, guid: c89edd1eec6793444b758451155dd467, type: 3}
+  seedInventoryIcon: {fileID: -533541436506320497, guid: 17245e9ec58123b4d956537c793a15f9, type: 3}
+  harvestInventoryIcon: {fileID: 2110119258702465463, guid: babefc2be6187de4eaef7c794e10178f, type: 3}
   toolIcon: {fileID: 0}

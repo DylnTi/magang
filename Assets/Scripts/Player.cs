@@ -17,6 +17,9 @@ public class Player : MonoBehaviour
     [Tooltip("Kecepatan gerak pemain (unit/detik)")]
     [SerializeField] private float moveSpeed = 3.5f;
 
+    [Tooltip("Tombol untuk bergerak mundur (default: S)")]
+    [SerializeField] private KeyCode backwardKey = KeyCode.S;
+
     [Header("Referensi Visual (opsional)")]
     [Tooltip("SpriteRenderer pemain; arah kiri/kanan berasal dari clip animasi")]
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -31,6 +34,7 @@ public class Player : MonoBehaviour
     private Rigidbody2D rb;
     private Vector2 moveInput;
     private Coroutine wateringActionRoutine;
+    private bool isWateringAction;
 
     /// <summary>Arah hadap terakhir pemain (berguna untuk sistem interaksi/animasi idle).</summary>
     public Vector2 FacingDirection { get; private set; } = Vector2.down;
@@ -64,7 +68,7 @@ public class Player : MonoBehaviour
 
     private void Update()
     {
-        if (InventoryPanelUI.IsMainInventoryOpen)
+        if (InventoryPanelUI.IsMainInventoryOpen || isWateringAction)
         {
             moveInput = Vector2.zero;
             UpdateAnimator();
@@ -87,6 +91,9 @@ public class Player : MonoBehaviour
     {
         float h = Input.GetAxisRaw("Horizontal"); // A/D atau panah kiri-kanan
         float v = Input.GetAxisRaw("Vertical");   // W/S atau panah atas-bawah
+
+        if (Input.GetKey(backwardKey))
+            v = -1f;
 
         moveInput = new Vector2(h, v);
 
@@ -112,14 +119,19 @@ public class Player : MonoBehaviour
 
     public void PlayWateringAnimation()
     {
-        if (animator == null) return;
-
         if (wateringActionRoutine != null)
             StopCoroutine(wateringActionRoutine);
 
-        animator.ResetTrigger("WateringAction");
-        animator.SetBool("IsWatering", true);
-        animator.SetTrigger("WateringAction");
+        isWateringAction = true;
+        moveInput = Vector2.zero;
+
+        if (animator != null)
+        {
+            animator.ResetTrigger("WateringAction");
+            animator.SetBool("IsWatering", true);
+            animator.SetTrigger("WateringAction");
+        }
+
         wateringActionRoutine = StartCoroutine(EndWateringAction());
     }
 
@@ -130,6 +142,7 @@ public class Player : MonoBehaviour
         if (animator != null)
             animator.SetBool("IsWatering", false);
 
+        isWateringAction = false;
         wateringActionRoutine = null;
     }
 

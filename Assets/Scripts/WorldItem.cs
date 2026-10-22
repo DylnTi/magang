@@ -44,6 +44,7 @@ public class WorldItem : MonoBehaviour
     [SerializeField] private float pickupRadius = 1.25f;
     private Transform playerTransform;
     private CropData harvestCrop;
+    private float harvestQualityMultiplier = 1f;
 
     private void Awake()
     {
@@ -97,7 +98,7 @@ public class WorldItem : MonoBehaviour
         if (success)
         {
             if (harvestCrop != null)
-                InventoryManager.Instance.RegisterHarvestPickup(harvestCrop, amount);
+                InventoryManager.Instance.RegisterHarvestPickup(harvestCrop, amount, harvestQualityMultiplier);
 
             Debug.Log($"Mengambil {amount}x {item.itemName}");
             if (NearbyPickupItem == this) NearbyPickupItem = null;
@@ -115,14 +116,16 @@ public class WorldItem : MonoBehaviour
         item = newItem;
         amount = newAmount;
         harvestCrop = null;
+        harvestQualityMultiplier = 1f;
         RefreshVisual();
     }
 
-    public void SetupHarvest(Item newItem, CropData crop, int newAmount)
+    public void SetupHarvest(Item newItem, CropData crop, int newAmount, float qualityMultiplier = 1f)
     {
         item = newItem;
         harvestCrop = crop;
         amount = newAmount;
+        harvestQualityMultiplier = qualityMultiplier;
         RefreshVisual();
     }
 }

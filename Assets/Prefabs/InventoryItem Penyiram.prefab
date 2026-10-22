@@ -61,7 +61,6 @@ MonoBehaviour:
   image: {fileID: 0}
   countText: {fileID: 0}
   item: {fileID: 0}
-  count: 1
   parentAfterDrag: {fileID: 0}
 --- !u!114 &7285080742059453507
 MonoBehaviour:

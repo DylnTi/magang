@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ToolbarSeedSlot : MonoBehaviour
 {
@@ -11,15 +12,47 @@ public class ToolbarSeedSlot : MonoBehaviour
         set => crop = value;
     }
 
-    private void OnMouseDown()
+    private void Awake()
     {
-        if (crop == null) return;
-        GridTile.SelectCrop(crop);
+        if (GetComponent<ToolbarToolSlot>() != null)
+            return;
+
+        Button button = GetComponent<Button>();
+        if (button != null)
+            button.onClick.AddListener(SelectThisSeed);
     }
 
     public void SelectThisSeed()
     {
-        if (crop == null) return;
-        GridTile.SelectCrop(crop);
+        if (GetComponent<ToolbarToolSlot>() != null)
+            return;
+
+        InventoryItem inventoryItem = GetComponentInChildren<InventoryItem>();
+        CropData selectedCrop = inventoryItem != null && inventoryItem.item != null
+            ? inventoryItem.item.linkedCropData
+            : crop;
+
+        if (selectedCrop == null)
+        {
+            InventoryItem.ClearSelection();
+            GridTile.SelectCrop(null);
+            return;
+        }
+
+        bool isAlreadySelected = GridTile.SelectedTool == ToolType.None
+            && GridTile.SelectedCropToPlant == selectedCrop;
+        if (isAlreadySelected)
+        {
+            InventoryItem.ClearSelection();
+            GridTile.SelectCrop(null);
+        }
+        else
+        {
+            if (inventoryItem != null && inventoryItem.item != null)
+                inventoryItem.SelectForDelete();
+            else
+                InventoryItem.ClearSelection();
+            GridTile.SelectCrop(selectedCrop);
+        }
     }
 }

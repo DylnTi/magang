@@ -79,12 +79,25 @@ public class InventoryPanelUI : MonoBehaviour
     {
         if (mode == SlotMode.Seeds) InventoryManager.OnSeedCountChanged += HandleChanged;
         else InventoryManager.OnHarvestCountChanged += HandleChanged;
+
+        if (mode == SlotMode.Seeds)
+        {
+            GridTile.OnSelectedCropChanged += HandleSelectionChanged;
+            GridTile.OnSelectedToolChanged += HandleSelectionChanged;
+            SyncSelectedSlot();
+        }
     }
 
     private void OnDisable()
     {
         if (mode == SlotMode.Seeds) InventoryManager.OnSeedCountChanged -= HandleChanged;
         else InventoryManager.OnHarvestCountChanged -= HandleChanged;
+
+        if (mode == SlotMode.Seeds)
+        {
+            GridTile.OnSelectedCropChanged -= HandleSelectionChanged;
+            GridTile.OnSelectedToolChanged -= HandleSelectionChanged;
+        }
     }
 
     private void Start()
@@ -243,7 +256,9 @@ public class InventoryPanelUI : MonoBehaviour
             {
                 CropData crop = list[i].Key;
                 slot.assignedCrop = crop;
-                slot.icon.sprite = mode == SlotMode.Seeds ? crop.spriteStage1 : crop.spriteHarvest;
+                slot.icon.sprite = mode == SlotMode.Seeds
+                    ? crop.GetSeedInventoryIcon()
+                    : crop.GetHarvestInventoryIcon();
                 slot.icon.color = Color.white;
                 slot.countText.text = list[i].Value.ToString();
                 slot.countText.gameObject.SetActive(true);
@@ -256,11 +271,15 @@ public class InventoryPanelUI : MonoBehaviour
                 slot.countText.text = "";
                 slot.countText.gameObject.SetActive(false);
             }
-
-            // Highlight slot yang lagi dipilih (cuma relevan buat Toolbar/Seeds)
-            bool isSelected = mode == SlotMode.Seeds && i == selectedIndex;
-            slot.background.color = isSelected ? selectedSlotColor : slotBackgroundColor;
         }
+
+        if (mode == SlotMode.Seeds && GridTile.SelectedCropToPlant != null
+            && !list.Exists(item => item.Key == GridTile.SelectedCropToPlant && item.Value > 0))
+        {
+            GridTile.SelectCrop(null);
+        }
+
+        SyncSelectedSlot();
     }
 
     private void OnSlotClicked(int index)
@@ -277,9 +296,44 @@ public class InventoryPanelUI : MonoBehaviour
         CropData crop = slots[index].assignedCrop;
         if (crop == null) return; // slot kosong, tidak ada yang bisa dipilih
 
-        selectedIndex = index;
-        GridTile.SelectCrop(crop);
+        if (GridTile.SelectedCropToPlant == crop && GridTile.SelectedTool == ToolType.None)
+        {
+            InventoryItem.ClearSelection();
+            GridTile.SelectCrop(null);
+        }
+        else
+        {
+            InventoryItem.ClearSelection();
+            GridTile.SelectCrop(crop);
+        }
 
-        RefreshAll(); // supaya highlight langsung update
+        SyncSelectedSlot();
+    }
+
+    private void HandleSelectionChanged(CropData crop) => SyncSelectedSlot();
+    private void HandleSelectionChanged(ToolType tool) => SyncSelectedSlot();
+
+    private void SyncSelectedSlot()
+    {
+        selectedIndex = -1;
+        CropData selectedCrop = GridTile.SelectedCropToPlant;
+
+        if (mode == SlotMode.Seeds && selectedCrop != null)
+        {
+            for (int i = 0; i < slots.Count; i++)
+            {
+                if (slots[i].assignedCrop == selectedCrop)
+                {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        for (int i = 0; i < slots.Count; i++)
+        {
+            bool isSelected = mode == SlotMode.Seeds && i == selectedIndex;
+            slots[i].background.color = isSelected ? selectedSlotColor : slotBackgroundColor;
+        }
     }
 }

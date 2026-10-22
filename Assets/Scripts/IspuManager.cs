@@ -7,6 +7,11 @@ using UnityEngine;
 /// </summary>
 public class ISPUManager : MonoBehaviour
 {
+    public const float GoodMaxISPU = 50f;
+    public const float ModerateMaxISPU = 100f;
+    public const float UnhealthyMaxISPU = 200f;
+    public const float VeryUnhealthyMaxISPU = 300f;
+
     public static ISPUManager Instance { get; private set; }
 
     [Header("Nilai ISPU (0-500)")]
@@ -39,7 +44,7 @@ public class ISPUManager : MonoBehaviour
         Broadcast();
     }
 
-    public void ReduceISPU(int amount)
+    public void ReduceISPU(float amount)
     {
         if (amount <= 0) return;
         SetISPU(currentISPU - amount);
@@ -59,9 +64,10 @@ public class ISPUManager : MonoBehaviour
     /// <summary>Kategori status ISPU: Baik / Sedang / Tidak Sehat / Berbahaya.</summary>
     public string GetStatusText(float value)
     {
-        if (value <= 100) return "Baik";
-        if (value <= 200) return "Sedang";
-        if (value <= 300) return "Tidak Sehat";
+        if (value <= GoodMaxISPU) return "Baik";
+        if (value <= ModerateMaxISPU) return "Sedang";
+        if (value <= UnhealthyMaxISPU) return "Tidak Sehat";
+        if (value <= VeryUnhealthyMaxISPU) return "Sangat Tidak Sehat";
         return "Berbahaya";
     }
 
@@ -73,10 +79,11 @@ public class ISPUManager : MonoBehaviour
     {
         float penalty = currentISPU switch
         {
-            <= 100 => 1.0f,
-            <= 200 => 0.85f,
-            <= 300 => 0.55f,
-            _ => 0.25f
+            <= GoodMaxISPU => 1.0f,
+            <= ModerateMaxISPU => 0.85f,
+            <= UnhealthyMaxISPU => 0.55f,
+            <= VeryUnhealthyMaxISPU => 0.25f,
+            _ => 0.1f
         };
         // Interpolasi: sensitivitas 0 = tidak kena penalti sama sekali, 1 = kena penalti penuh
         return Mathf.Clamp(Mathf.Lerp(1f, penalty, ispuSensitivity), 0.05f, 1f);

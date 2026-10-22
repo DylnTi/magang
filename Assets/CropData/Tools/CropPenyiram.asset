@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CropData
   toolType: 2
   plantName: Penyiram
+  toolSellPrice: 10
   seedName: Cangkul
   harvestName: Cangkul
   growthDuration: 20

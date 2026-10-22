@@ -12,6 +12,8 @@ using TMPro;
 /// </summary>
 public class PakaiButtonUI : MonoBehaviour
 {
+    private static PakaiButtonUI activeController;
+
     [Header("Referensi")]
     [Tooltip("GameObject tombol 'Pakai' itu sendiri. Biarkan UNCHECK (nonaktif) di Hierarchy dari awal.")]
     [SerializeField] private GameObject pakaiButtonObject;
@@ -28,6 +30,13 @@ public class PakaiButtonUI : MonoBehaviour
 
     private void Awake()
     {
+        if (activeController != null && activeController != this)
+        {
+            enabled = false;
+            return;
+        }
+        activeController = this;
+
         if (pakaiButtonObject == gameObject)
         {
             enabled = false;
@@ -98,7 +107,8 @@ public class PakaiButtonUI : MonoBehaviour
         Button button = ambilButtonObject.GetComponent<Button>();
         if (button != null)
         {
-            button.onClick.RemoveAllListeners();
+            DisablePersistentControllerCallbacks(button);
+            button.onClick.RemoveListener(PickupNearbyItem);
             button.onClick.AddListener(PickupNearbyItem);
         }
     }
@@ -110,8 +120,18 @@ public class PakaiButtonUI : MonoBehaviour
         Button button = pakaiButtonObject.GetComponent<Button>();
         if (button == null) return;
 
-        button.onClick.RemoveAllListeners();
+        DisablePersistentControllerCallbacks(button);
+        button.onClick.RemoveListener(UseOnTargetTile);
         button.onClick.AddListener(UseOnTargetTile);
+    }
+
+    private static void DisablePersistentControllerCallbacks(Button button)
+    {
+        for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+        {
+            if (button.onClick.GetPersistentTarget(i) is PakaiButtonUI)
+                button.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
+        }
     }
 
     private void CreatePickupButtonIfMissing()
@@ -136,7 +156,8 @@ public class PakaiButtonUI : MonoBehaviour
         Button oldButton = ambilButtonObject.GetComponent<Button>();
         if (oldButton != null)
         {
-            oldButton.onClick.RemoveAllListeners();
+            DisablePersistentControllerCallbacks(oldButton);
+            oldButton.onClick.RemoveListener(PickupNearbyItem);
             oldButton.onClick.AddListener(PickupNearbyItem);
         }
     }
@@ -145,6 +166,7 @@ public class PakaiButtonUI : MonoBehaviour
     {
         GridTile.OnSelectedCropChanged += HandleCropChanged;
         GridTile.OnSelectedToolChanged += HandleToolChanged;
+        InventoryItem.OnSelectionChanged += HandleInventorySelectionChanged;
     }
 
     private void Update()
@@ -162,20 +184,34 @@ public class PakaiButtonUI : MonoBehaviour
     {
         GridTile.OnSelectedCropChanged -= HandleCropChanged;
         GridTile.OnSelectedToolChanged -= HandleToolChanged;
+        InventoryItem.OnSelectionChanged -= HandleInventorySelectionChanged;
+    }
+
+    private void OnDestroy()
+    {
+        if (activeController == this)
+            activeController = null;
     }
 
     private void HandleCropChanged(CropData crop) => RefreshVisibility();
     private void HandleToolChanged(ToolType tool) => RefreshVisibility();
+    private void HandleInventorySelectionChanged(InventoryItem item) => RefreshVisibility();
 
     private void RefreshVisibility()
     {
-        bool hasSelection = GridTile.SelectedCropToPlant != null || GridTile.SelectedTool != ToolType.None;
+        InventoryItem selectedItem = InventoryItem.Selected;
+        bool hasSelectedSeed = GridTile.SelectedCropToPlant != null
+            || (selectedItem != null && selectedItem.item != null && selectedItem.item.linkedCropData != null);
+        bool hasSelectedTool = GridTile.SelectedTool != ToolType.None
+            || (selectedItem != null && selectedItem.IsTool);
         WorldItem nearestPickup = WorldItem.FindNearestPickup();
-        GridTile targetTile = tileCursor != null ? tileCursor.GetTargetTile() : null;
-        bool hasNearbyPickup = nearestPickup != null || (targetTile != null && targetTile.IsFullyGrown);
+        GridTile nearbyHarvestable = Player.Instance != null
+            ? GridTile.FindNearestHarvestable(Player.Instance.transform.position)
+            : null;
+        bool hasNearbyPickup = nearestPickup != null || nearbyHarvestable != null;
 
         if (pakaiButtonObject != null)
-            pakaiButtonObject.SetActive(hasSelection);
+            pakaiButtonObject.SetActive(hasSelectedSeed || hasSelectedTool);
         if (ambilButtonObject != null)
             ambilButtonObject.SetActive(hasNearbyPickup);
     }
@@ -215,17 +251,19 @@ public class PakaiButtonUI : MonoBehaviour
             return;
         }
 
-        GridTile targetTile = tileCursor != null ? tileCursor.GetTargetTile() : null;
-        if (targetTile != null && targetTile.TryHarvestToInventory())
+        if (Player.Instance != null)
         {
-            return;
+            GridTile nearbyHarvestable = GridTile.FindNearestHarvestable(Player.Instance.transform.position);
+            if (nearbyHarvestable != null && nearbyHarvestable.TryHarvestToInventory())
+                return;
         }
 
-        if (nearestPickup == null)
-        {
-            Debug.Log("Tidak ada tanaman matang atau item yang bisa diambil.");
-            return;
-        }
+        Debug.Log("Tidak ada tanaman matang/mati atau item yang bisa diambil dalam jangkauan.");
+    }
+
+    public void RefreshButtons()
+    {
+        RefreshVisibility();
     }
 
     private bool IsPointerOverUI()
