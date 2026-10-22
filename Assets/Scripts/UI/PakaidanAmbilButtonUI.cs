@@ -208,7 +208,14 @@ public class PakaiButtonUI : MonoBehaviour
         GridTile nearbyHarvestable = Player.Instance != null
             ? GridTile.FindNearestHarvestable(Player.Instance.transform.position)
             : null;
-        bool hasNearbyPickup = nearestPickup != null || nearbyHarvestable != null;
+        bool hasNearbyCompostOutput = false;
+        if (Player.Instance != null && CompostBin.Instance != null && CompostBin.Instance.ReadyOutputCount > 0)
+        {
+            float dist = Vector2.Distance(Player.Instance.transform.position, CompostBin.Instance.transform.position);
+            if (dist <= 3.5f) hasNearbyCompostOutput = true;
+        }
+
+        bool hasNearbyPickup = nearestPickup != null || nearbyHarvestable != null || hasNearbyCompostOutput;
 
         if (pakaiButtonObject != null)
             pakaiButtonObject.SetActive(hasSelectedSeed || hasSelectedTool);
@@ -256,6 +263,16 @@ public class PakaiButtonUI : MonoBehaviour
             GridTile nearbyHarvestable = GridTile.FindNearestHarvestable(Player.Instance.transform.position);
             if (nearbyHarvestable != null && nearbyHarvestable.TryHarvestToInventory())
                 return;
+        }
+
+        if (Player.Instance != null && CompostBin.Instance != null && CompostBin.Instance.ReadyOutputCount > 0)
+        {
+            float dist = Vector2.Distance(Player.Instance.transform.position, CompostBin.Instance.transform.position);
+            if (dist <= 3.5f)
+            {
+                CompostBin.Instance.TakeCraftedOutput();
+                return;
+            }
         }
 
         Debug.Log("Tidak ada tanaman matang/mati atau item yang bisa diambil dalam jangkauan.");

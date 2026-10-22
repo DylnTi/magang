@@ -13,7 +13,17 @@ using TMPro;
 /// </summary>
 public class CompostBin : MonoBehaviour
 {
-    public static CompostBin Instance { get; private set; }
+    private static CompostBin instance;
+    public static CompostBin Instance
+    {
+        get
+        {
+            if (instance == null)
+                instance = FindFirstObjectByType<CompostBin>(FindObjectsInactive.Include);
+            return instance;
+        }
+        private set => instance = value;
+    }
 
     [Serializable]
     public class RecipeSlotUI
@@ -26,6 +36,9 @@ public class CompostBin : MonoBehaviour
 
     [Header("Panel UI")]
     [SerializeField] private GameObject compostPanel;
+    [Tooltip("Tombol ikon kompos di HUD/layar untuk membuka panel Mesin Kompos.")]
+    [SerializeField] private Button openButton;
+    [Tooltip("Tombol tutup panel.")]
     [SerializeField] private Button closeButton;
 
     [Header("Status & Notifikasi")]
@@ -85,6 +98,7 @@ public class CompostBin : MonoBehaviour
     public bool IsCrafting => craftingIndex >= 0;
     public int ReadyOutputCount => readyCount;
     public int CraftAmount => craftAmount;
+    public Item ItemBahan => itemBahan;
 
     private void Awake()
     {
@@ -97,6 +111,28 @@ public class CompostBin : MonoBehaviour
 
         EnsureItems();
         AutoBindUI();
+
+        // Jika compostPanel menunjuk ke GameObject ini sendiri (root),
+        // alihkan ke child "Panel Kompos" agar script tetap aktif saat panel ditutup
+        // dan crafting timer terus berjalan di background.
+        if (compostPanel == null || compostPanel == gameObject)
+        {
+            Transform panelChild = transform.Find("Panel Kompos");
+            if (panelChild != null)
+            {
+                compostPanel = panelChild.gameObject;
+                Debug.Log("[CompostBin] compostPanel dialihkan ke 'Panel Kompos' (child).");
+            }
+        }
+    }
+
+    private void OnEnable()
+    {
+        // Dipanggil saat root diaktifkan oleh inner Compost button (SetActive hardcoded di scene).
+        // Pastikan Panel Kompos juga tampil dan UI ter-refresh.
+        if (compostPanel != null && compostPanel != gameObject && !compostPanel.activeSelf)
+            compostPanel.SetActive(true);
+        RefreshUI();
     }
 
     private void Start()
@@ -244,6 +280,24 @@ public class CompostBin : MonoBehaviour
             makeButton = FindButton(searchRoot, "Make", "Buat");
         if (takeOutputButton == null && searchRoot != null)
             takeOutputButton = FindButton(searchRoot, "Collect", "Ambil");
+        if (openButton == null)
+        {
+            // Cari button "Compost" di LUAR compostPanel (yaitu HUD), bukan di dalam panel itu sendiri
+            foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                string n = b.name.ToLower();
+                if (n == "compost" || n == "kompos" || n == "opencompost" || n == "openkompos" || n == "tombolkompos")
+                {
+                    // Pastikan button ini BUKAN bagian dari compostPanel
+                    bool isInsidePanel = compostPanel != null && b.transform.IsChildOf(compostPanel.transform);
+                    if (!isInsidePanel)
+                    {
+                        openButton = b;
+                        break;
+                    }
+                }
+            }
+        }
         if (closeButton == null && searchRoot != null)
             closeButton = FindButton(searchRoot, "Close", "Tutup", "x");
     }
@@ -327,6 +381,23 @@ public class CompostBin : MonoBehaviour
         {
             takeOutputButton.onClick.RemoveAllListeners();
             takeOutputButton.onClick.AddListener(TakeCraftedOutput);
+        }
+
+        // Wire ToggleUI ke SEMUA button bernama "Compost"/"Kompos" di luar panel
+        // (baik outer container maupun inner icon button)
+        foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            string n = b.name.ToLower();
+            if (n == "compost" || n == "kompos" || n == "opencompost" || n == "openkompos")
+            {
+                bool isInsidePanel = compostPanel != null && b.transform.IsChildOf(compostPanel.transform);
+                if (!isInsidePanel)
+                {
+                    b.onClick.RemoveListener(ToggleUI);
+                    b.onClick.AddListener(ToggleUI);
+                    if (openButton == null) openButton = b;
+                }
+            }
         }
 
         if (closeButton != null)
@@ -598,8 +669,11 @@ public class CompostBin : MonoBehaviour
         {
             messageText.text = msg;
             messageText.gameObject.SetActive(true);
-            if (messageRoutine != null) StopCoroutine(messageRoutine);
-            messageRoutine = StartCoroutine(HideMessageRoutine());
+            if (isActiveAndEnabled && gameObject.activeInHierarchy)
+            {
+                if (messageRoutine != null) StopCoroutine(messageRoutine);
+                messageRoutine = StartCoroutine(HideMessageRoutine());
+            }
         }
     }
 

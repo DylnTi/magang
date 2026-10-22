@@ -121,7 +121,7 @@ public class GridTile : MonoBehaviour
 
     public bool IsFullyGrown => isPlanted && !isDead && currentStage >= CropData.TotalStages - 1;
     public bool HasLivingPlant => isPlanted && cropData != null;
-    public bool IsDead => isPlanted && isDead;
+    public bool IsDead => isPlanted && (isDead || isWithered);
 
     public static int CountLivingPlants()
     {
@@ -476,7 +476,7 @@ public class GridTile : MonoBehaviour
 
     private void RemoveDeadPlant()
     {
-        if (!isPlanted || !isDead) return;
+        if (!isPlanted || (!isDead && !isWithered)) return;
 
         cropData = null;
         isPlanted = false;
