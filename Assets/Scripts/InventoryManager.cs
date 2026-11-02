@@ -10,6 +10,7 @@ public class InventoryManager : MonoBehaviour
     public static event Action<CropData, int> OnSeedCountChanged;
     public static event Action<CropData, int> OnHarvestCountChanged;
     public static event Action<CropData, int> OnHarvestCollected;
+    public static event Action<CropData, int> OnFertilizerCountChanged;
 
     [Header("Drag & Drop UI Setup")]
     [Tooltip("Daftar seluruh slot UI (Toolbar & Main Inventory)")]
@@ -79,13 +80,13 @@ public class InventoryManager : MonoBehaviour
 
         foreach (Item tool in startingTools)
         {
-            if (tool != null && tool.toolType != ToolType.None)
+            if (tool != null && tool.toolType.IsTool())
                 AddItemToSlot(tool);
         }
 
         foreach (CropData tool in startingCropTools)
         {
-            if (tool != null && tool.toolType != ToolType.None)
+            if (tool != null && tool.toolType.IsTool())
                 AddItemToSlot(GetOrCreateToolItemForCrop(tool));
         }
     }
@@ -187,6 +188,51 @@ public class InventoryManager : MonoBehaviour
         return harvestInventory.TryGetValue(crop, out int count) ? count : 0;
     }
 
+    public int GetFertilizerCount(CropData crop)
+    {
+        if (crop == null || inventorySlots == null)
+            return 0;
+
+        int count = 0;
+        foreach (InventorySlot slot in inventorySlots)
+        {
+            if (slot == null) continue;
+            InventoryItem slotItem = slot.GetComponentInChildren<InventoryItem>();
+            if (slotItem != null && slotItem.item != null && slotItem.item.linkedFertilizerCropData == crop)
+                count += slotItem.count;
+        }
+
+        return count;
+    }
+
+    public bool RemoveFertilizer(CropData crop, int amount)
+    {
+        if (crop == null || amount <= 0 || GetFertilizerCount(crop) < amount)
+            return false;
+
+        int remaining = amount;
+        foreach (InventorySlot slot in inventorySlots)
+        {
+            if (remaining <= 0) break;
+            if (slot == null) continue;
+
+            InventoryItem slotItem = slot.GetComponentInChildren<InventoryItem>();
+            if (slotItem == null || slotItem.item == null || slotItem.item.linkedFertilizerCropData != crop)
+                continue;
+
+            int consumed = Mathf.Min(remaining, slotItem.count);
+            slotItem.count -= consumed;
+            remaining -= consumed;
+            if (slotItem.count <= 0)
+                Destroy(slotItem.gameObject);
+            else
+                slotItem.RefreshCount();
+        }
+
+        OnFertilizerCountChanged?.Invoke(crop, GetFertilizerCount(crop));
+        return remaining == 0;
+    }
+
     public bool TryGetHarvestCrop(Item item, out CropData crop)
     {
         foreach (KeyValuePair<CropData, Item> entry in cropToItemCache)
@@ -268,8 +314,8 @@ public class InventoryManager : MonoBehaviour
     public bool RemoveTool(Item item, InventoryItem preferredSlotItem = null)
     {
         if (item == null
-            || (item.toolType == ToolType.None
-                && (item.linkedToolCropData == null || item.linkedToolCropData.toolType == ToolType.None)))
+            || (!item.toolType.IsTool()
+                && (item.linkedToolCropData == null || !item.linkedToolCropData.toolType.IsTool())))
             return false;
 
         InventoryItem slotItem = preferredSlotItem != null && preferredSlotItem.item == item
@@ -359,6 +405,7 @@ public class InventoryManager : MonoBehaviour
                 slotItem.RefreshCount();
         }
 
+        NotifyFertilizerCountChanged(item);
         return remaining == 0;
     }
 
@@ -418,11 +465,11 @@ public class InventoryManager : MonoBehaviour
 
         Item generated = ScriptableObject.CreateInstance<Item>();
         generated.itemName = crop.GetHarvestName();
-        generated.image = crop.toolType != ToolType.None
+        generated.image = crop.toolType.IsTool()
             ? crop.GetToolInventoryIcon()
             : crop.GetHarvestInventoryIcon();
-        generated.toolType = crop.toolType;
-        generated.isStackable = crop.toolType == ToolType.None;
+        generated.toolType = crop.toolType.IsTool() ? crop.toolType : ToolType.None;
+        generated.isStackable = !crop.toolType.IsTool();
         generated.maxStack = 64;
 
         cropToItemCache[crop] = generated;
@@ -512,6 +559,7 @@ public class InventoryManager : MonoBehaviour
                 {
                     itemInSlot.count++;
                     itemInSlot.RefreshCount();
+                    NotifyFertilizerCountChanged(item);
                     return true;
                 }
             }
@@ -531,18 +579,29 @@ public class InventoryManager : MonoBehaviour
             {
                 itemInSlot.count = 1;
                 itemInSlot.InitialiseItem(item);
+                NotifyFertilizerCountChanged(item);
                 return true;
             }
 
             if (itemInSlot == null)
             {
                 SpawnNewItemUI(item, slot);
+                NotifyFertilizerCountChanged(item);
                 return true;
             }
         }
 
         Debug.LogWarning("Inventaris Penuh!");
         return false;
+    }
+
+    private void NotifyFertilizerCountChanged(Item item)
+    {
+        if (item != null && item.linkedFertilizerCropData != null)
+        {
+            CropData crop = item.linkedFertilizerCropData;
+            OnFertilizerCountChanged?.Invoke(crop, GetFertilizerCount(crop));
+        }
     }
 
     private void SpawnNewItemUI(Item item, InventorySlot slot)

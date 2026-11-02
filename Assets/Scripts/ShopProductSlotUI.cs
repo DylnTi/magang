@@ -63,6 +63,7 @@ public class ShopProductSlotUI : MonoBehaviour
     {
         InventoryManager.OnSeedCountChanged += HandleSeedCountChanged;
         InventoryManager.OnHarvestCountChanged += HandleHarvestCountChanged;
+        InventoryManager.OnFertilizerCountChanged += HandleFertilizerCountChanged;
 
         if (selectButton != null)
             selectButton.onClick.AddListener(SelectProduct);
@@ -74,6 +75,7 @@ public class ShopProductSlotUI : MonoBehaviour
     {
         InventoryManager.OnSeedCountChanged -= HandleSeedCountChanged;
         InventoryManager.OnHarvestCountChanged -= HandleHarvestCountChanged;
+        InventoryManager.OnFertilizerCountChanged -= HandleFertilizerCountChanged;
 
         if (selectButton != null)
             selectButton.onClick.RemoveListener(SelectProduct);
@@ -109,17 +111,23 @@ public class ShopProductSlotUI : MonoBehaviour
 
         if (productIcon != null)
         {
-            productIcon.sprite = product.GetSeedInventoryIcon();
+            productIcon.sprite = product.IsFertilizerProduct
+                ? product.GetHarvestInventoryIcon()
+                : product.GetSeedInventoryIcon();
             productIcon.color = productIcon.sprite != null ? Color.white : Color.clear;
             productIcon.preserveAspect = true;
         }
 
         if (productNameText != null)
-            productNameText.text = product.GetSeedName();
+            productNameText.text = product.IsFertilizerProduct ? product.plantName : product.GetSeedName();
         if (buyPriceText != null)
-            buyPriceText.text = $"Beli: {product.seedPrice} koin";
+            buyPriceText.text = product.IsFertilizerProduct
+                ? $"Beli: {product.fertilizerBuyPrice} koin"
+                : $"Beli: {product.seedPrice} koin";
         if (sellPriceText != null)
-            sellPriceText.text = $"Jual: {product.harvestPrice} koin";
+            sellPriceText.text = product.IsFertilizerProduct
+                ? $"Jual: {product.fertilizerSellPrice} koin"
+                : $"Jual: {product.harvestPrice} koin";
     }
 
     private void RefreshStock()
@@ -131,6 +139,15 @@ public class ShopProductSlotUI : MonoBehaviour
         }
         if (stockText == null)
             return;
+
+        if (product.IsFertilizerProduct)
+        {
+            int fertilizerCount = InventoryManager.Instance != null
+                ? InventoryManager.Instance.GetFertilizerCount(product)
+                : 0;
+            stockText.text = $"Pupuk: {fertilizerCount}";
+            return;
+        }
 
         int seedCount = InventoryManager.Instance != null
             ? InventoryManager.Instance.GetSeedCount(product)
@@ -148,6 +165,12 @@ public class ShopProductSlotUI : MonoBehaviour
     }
 
     private void HandleHarvestCountChanged(CropData crop, int amount)
+    {
+        if (crop == product)
+            RefreshStock();
+    }
+
+    private void HandleFertilizerCountChanged(CropData crop, int amount)
     {
         if (crop == product)
             RefreshStock();

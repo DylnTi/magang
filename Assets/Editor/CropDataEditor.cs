@@ -13,10 +13,18 @@ public class CropDataEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("toolType"), new GUIContent("Tool Type"));
         EditorGUILayout.Space(4);
 
-        EditorGUILayout.LabelField("Info Tanaman", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(crop.IsFertilizerProduct ? "Info Pupuk" : "Info Tanaman", EditorStyles.boldLabel);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("plantName"), new GUIContent("Plant Name"));
 
-        if (crop.toolType != ToolType.None)
+        if (crop.IsFertilizerProduct)
+        {
+            EditorGUILayout.HelpBox("Data ini dipakai sebagai pupuk. Isi satu gambar pupuk saja.", MessageType.Info);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("fertilizerLevel"), new GUIContent("Kualitas Pupuk"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("harvestInventoryIcon"), new GUIContent("Gambar Pupuk"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("fertilizerBuyPrice"), new GUIContent("Harga Beli Pupuk"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("fertilizerSellPrice"), new GUIContent("Harga Jual Pupuk"));
+        }
+        else if (crop.toolType.IsTool())
         {
             EditorGUILayout.HelpBox("Data ini dipakai sebagai alat. Isi satu gambar alat saja.", MessageType.Info);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("toolIcon"), new GUIContent("Tool Icon"));
@@ -34,7 +42,7 @@ public class CropDataEditor : Editor
 
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Pertumbuhan", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("growthDuration"), new GUIContent("Growth Duration"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("growthDuration"), new GUIContent("Growth Duration (Detik)"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuSensitivity"), new GUIContent("ISPU Sensitivity"));
 
             EditorGUILayout.Space(8);
@@ -46,7 +54,7 @@ public class CropDataEditor : Editor
             EditorGUILayout.LabelField("Ketahanan Tanpa Air", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("unwateredTimeLimit"), new GUIContent("Batas Waktu"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("unwateredTimeUnit"), new GUIContent("Satuan Waktu"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxWateringsPerDay"), new GUIContent("Maks. Siram per Hari"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxWaterings"), new GUIContent("Maks. Siram (kali)"));
 
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Sprite per Stage (di atas tanah)", EditorStyles.boldLabel);

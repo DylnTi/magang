@@ -75,7 +75,7 @@ public class InventorySellButtonUI : MonoBehaviour
             return;
         }
 
-        if (!TryGetSelectedProduct(selectedItem, out CropData crop, out bool isSeed, out bool isTool))
+        if (!TryGetSelectedProduct(selectedItem, out CropData crop, out bool isSeed, out bool isTool, out bool isCompost))
         {
             SetMessage("Item ini tidak bisa dijual.");
             return;
@@ -86,13 +86,17 @@ public class InventorySellButtonUI : MonoBehaviour
             ? Mathf.Max(0, crop.seedPrice) * amount
             : isTool
                 ? Mathf.Max(0, crop.toolSellPrice) * amount
-                : InventoryManager.Instance.GetHarvestSellTotal(crop, amount);
+                : isCompost
+                    ? Mathf.Max(0, crop.fertilizerSellPrice) * amount
+                    : InventoryManager.Instance.GetHarvestSellTotal(crop, amount);
         bool removed = amount > 0 && amount <= selectedItem.count
             && (isSeed
                 ? InventoryManager.Instance.RemoveSeed(crop, amount, selectedItem)
                 : isTool
                     ? amount == 1 && InventoryManager.Instance.RemoveTool(selectedItem.item, selectedItem)
-                    : InventoryManager.Instance.RemoveHarvest(crop, amount, selectedItem));
+                    : isCompost
+                        ? InventoryManager.Instance.RemoveFertilizer(crop, amount)
+                        : InventoryManager.Instance.RemoveHarvest(crop, amount, selectedItem));
         if (!removed)
         {
             SetMessage("Jumlah item tidak cukup.");
@@ -100,7 +104,9 @@ public class InventorySellButtonUI : MonoBehaviour
         }
 
         CoinManager.Instance.AddCoins(totalPrice);
-        string itemName = isTool
+        string itemName = isCompost
+            ? crop.plantName
+            : isTool
             ? crop.plantName
             : isSeed
                 ? crop.GetSeedName()
@@ -158,7 +164,7 @@ public class InventorySellButtonUI : MonoBehaviour
             return;
 
         InventoryItem selectedItem = InventoryItem.Selected;
-        if (!TryGetSelectedProduct(selectedItem, out CropData crop, out bool isSeed, out bool isTool))
+        if (!TryGetSelectedProduct(selectedItem, out CropData crop, out bool isSeed, out bool isTool, out bool isCompost))
         {
             totalPriceText.text = "Total jual: 0 koin";
             return;
@@ -174,14 +180,16 @@ public class InventorySellButtonUI : MonoBehaviour
             ? (long)Mathf.Max(0, crop.seedPrice) * amount
             : isTool
                 ? (long)Mathf.Max(0, crop.toolSellPrice) * amount
-                : InventoryManager.Instance.GetHarvestSellTotal(crop, amount);
+                : isCompost
+                    ? (long)Mathf.Max(0, crop.fertilizerSellPrice) * amount
+                    : InventoryManager.Instance.GetHarvestSellTotal(crop, amount);
         totalPriceText.text = $"Total jual: {total:N0} koin";
     }
 
     private void RefreshPanelVisibility()
     {
         InventoryItem selectedItem = InventoryItem.Selected;
-        bool hasSellableSelection = TryGetSelectedProduct(selectedItem, out _, out _, out _);
+        bool hasSellableSelection = TryGetSelectedProduct(selectedItem, out _, out _, out _, out _);
         if (sellPanelGroup != null)
         {
             sellPanelGroup.alpha = hasSellableSelection ? 1f : 0f;
@@ -193,11 +201,12 @@ public class InventorySellButtonUI : MonoBehaviour
             sellButton.interactable = hasSellableSelection;
     }
 
-    private bool TryGetSelectedProduct(InventoryItem selectedItem, out CropData crop, out bool isSeed, out bool isTool)
+    private bool TryGetSelectedProduct(InventoryItem selectedItem, out CropData crop, out bool isSeed, out bool isTool, out bool isCompost)
     {
         crop = null;
         isSeed = false;
         isTool = false;
+        isCompost = false;
         if (selectedItem == null || selectedItem.item == null || selectedItem.count <= 0
             || InventoryManager.Instance == null)
             return false;
@@ -214,6 +223,15 @@ public class InventorySellButtonUI : MonoBehaviour
         {
             crop = selectedItem.item.linkedToolCropData;
             return crop != null && crop.toolSellPrice > 0;
+        }
+
+        isCompost = selectedItem.item.linkedFertilizerCropData != null
+            && selectedItem.item.linkedFertilizerCropData.IsFertilizerProduct
+            && selectedItem.item.linkedFertilizerCropData.fertilizerSellPrice > 0;
+        if (isCompost)
+        {
+            crop = selectedItem.item.linkedFertilizerCropData;
+            return true;
         }
 
         return InventoryManager.Instance.TryGetHarvestCrop(selectedItem.item, out crop);

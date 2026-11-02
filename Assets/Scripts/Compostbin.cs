@@ -78,6 +78,10 @@ public class CompostBin : MonoBehaviour
     [SerializeField] private Item itemPupukKualitas1;
     [SerializeField] private Item itemPupukKualitas2;
     [SerializeField] private Item itemPupukKualitas3;
+    [FormerlySerializedAs("fertilizerProductData")]
+    [SerializeField] private CropData fertilizerProductDataQuality1;
+    [SerializeField] private CropData fertilizerProductDataQuality2;
+    [SerializeField] private CropData fertilizerProductDataQuality3;
 
     // Data 3 Resep Tetap (Kualitas 1, 2, 3)
     private readonly string[] recipeNames = { "Pupuk Kualitas 1", "Pupuk Kualitas 2", "Pupuk Kualitas 3" };
@@ -219,6 +223,26 @@ public class CompostBin : MonoBehaviour
         itemPupukKualitas1 = GetOrCreateItem(itemPupukKualitas1, gambarPupukKualitas1, "Pupuk Kualitas 1", 1, growthMultipliers[0]);
         itemPupukKualitas2 = GetOrCreateItem(itemPupukKualitas2, gambarPupukKualitas2, "Pupuk Kualitas 2", 2, growthMultipliers[1]);
         itemPupukKualitas3 = GetOrCreateItem(itemPupukKualitas3, gambarPupukKualitas3, "Pupuk Kualitas 3", 3, growthMultipliers[2]);
+        ConfigureFertilizerItem(itemPupukKualitas1, fertilizerProductDataQuality1);
+        ConfigureFertilizerItem(itemPupukKualitas2, fertilizerProductDataQuality2);
+        ConfigureFertilizerItem(itemPupukKualitas3, fertilizerProductDataQuality3);
+    }
+
+    private void ConfigureFertilizerItem(Item item, CropData productData)
+    {
+        if (item == null)
+            return;
+
+        item.linkedFertilizerCropData = productData;
+        if (productData == null)
+            return;
+
+        if (!string.IsNullOrWhiteSpace(productData.plantName))
+            item.itemName = productData.plantName;
+
+        Sprite productIcon = productData.GetHarvestInventoryIcon();
+        if (productIcon != null)
+            item.image = productIcon;
     }
 
     private Item GetOrCreateItem(Item existingItem, Sprite sprite, string defaultName, int fertilizerLevel, float mult)
@@ -655,6 +679,26 @@ public class CompostBin : MonoBehaviour
             2 => itemPupukKualitas3,
             _ => itemPupukKualitas1
         };
+    }
+
+    public Item GetFertilizerItemForProduct(CropData productData)
+    {
+        EnsureItems();
+        if (productData == null || !productData.IsFertilizerProduct)
+            return null;
+
+        Item item = productData.fertilizerLevel switch
+        {
+            1 => itemPupukKualitas1,
+            2 => itemPupukKualitas2,
+            3 => itemPupukKualitas3,
+            _ => null
+        };
+
+        if (item != null)
+            ConfigureFertilizerItem(item, productData);
+
+        return item;
     }
 
     private static string FormatTime(float sec)

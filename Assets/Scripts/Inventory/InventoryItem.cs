@@ -270,9 +270,11 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             return;
         }
 
-        ToolType itemTool = item.toolType != ToolType.None
+        ToolType itemTool = item.toolType.IsTool()
             ? item.toolType
-            : item.linkedToolCropData != null ? item.linkedToolCropData.toolType : ToolType.None;
+            : item.linkedToolCropData != null && item.linkedToolCropData.toolType.IsTool()
+                ? item.linkedToolCropData.toolType
+                : ToolType.None;
         if (itemTool != ToolType.None)
         {
             if (GridTile.SelectedTool == itemTool)
@@ -334,8 +336,8 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     }
 
     public bool IsTool => item != null
-        && (item.toolType != ToolType.None
-            || (item.linkedToolCropData != null && item.linkedToolCropData.toolType != ToolType.None));
+        && (item.toolType.IsTool()
+            || (item.linkedToolCropData != null && item.linkedToolCropData.toolType.IsTool()));
 
     /// <summary>
     /// Dipanggil DeleteButtonUI.cs. Kurangi 1 dari stack, hapus GameObject kalau habis.

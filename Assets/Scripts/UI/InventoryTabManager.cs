@@ -128,7 +128,7 @@ public class InventoryTabManager : MonoBehaviour
         if (item == null) return false;
 
         bool isBibit = item.linkedCropData != null || (item.itemName != null && item.itemName.ToLower().Contains("bibit"));
-        bool isTool = item.toolType != ToolType.None;
+        bool isTool = item.toolType.IsTool();
 
         switch (category)
         {

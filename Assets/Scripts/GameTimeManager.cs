@@ -1,10 +1,9 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class GameTimeManager : MonoBehaviour
 {
-    public const int GameMinutesPerTick = 5;
-
     public static GameTimeManager Instance { get; private set; }
     public static event Action<int, int, int> OnTimeChanged;
     public static event Action<int> OnDayChanged;
@@ -15,8 +14,11 @@ public class GameTimeManager : MonoBehaviour
     [SerializeField, Range(0, 59)] private int startingMinute;
 
     [Header("Kecepatan Waktu")]
-    [Tooltip("Jumlah detik nyata untuk menambah 5 menit game.")]
-    [SerializeField, Min(0.01f)] private float realSecondsPer5Minutes = 1f; // 1 detik nyata = 5 menit game
+    [Tooltip("Jumlah menit game yang dilewati setiap tick.")]
+    [SerializeField, Range(1, 60)] private int gameMinutesPerTick = 5;
+    [Tooltip("Jumlah detik nyata untuk setiap tick waktu game.")]
+    [FormerlySerializedAs("realSecondsPer5Minutes")]
+    [SerializeField, Min(0.01f)] private float realSecondsPerTick = 1f;
 
     private float timeAccumulator;
     private int minuteOfDay;
@@ -24,7 +26,8 @@ public class GameTimeManager : MonoBehaviour
     public int CurrentDay { get; private set; }
     public int CurrentHour => minuteOfDay / 60;
     public int CurrentMinute => minuteOfDay % 60;
-    public float RealSecondsPerGameDay => Mathf.Max(0.01f, realSecondsPer5Minutes) * (24f * 60f / GameMinutesPerTick);
+    public int GameMinutesPerTick => Mathf.Clamp(gameMinutesPerTick, 1, 60);
+    public float RealSecondsPerGameDay => Mathf.Max(0.01f, realSecondsPerTick) * (24f * 60f / GameMinutesPerTick);
 
     private void Awake()
     {
@@ -36,6 +39,8 @@ public class GameTimeManager : MonoBehaviour
 
         Instance = this;
         CurrentDay = Mathf.Max(1, startingDay);
+        if (SaveManager.TryGetSavedDay(out int savedDay))
+            CurrentDay = savedDay;
         minuteOfDay = startingHour * 60 + startingMinute;
     }
 
@@ -47,7 +52,7 @@ public class GameTimeManager : MonoBehaviour
     private void Update()
     {
         timeAccumulator += Time.deltaTime;
-        float secondsPerInterval = Mathf.Max(0.01f, realSecondsPer5Minutes);
+        float secondsPerInterval = Mathf.Max(0.01f, realSecondsPerTick);
 
         while (timeAccumulator >= secondsPerInterval)
         {

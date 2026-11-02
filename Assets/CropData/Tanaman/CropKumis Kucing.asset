@@ -13,18 +13,23 @@ MonoBehaviour:
   m_Name: CropKumis Kucing
   m_EditorClassIdentifier: Assembly-CSharp::CropData
   toolType: 0
+  fertilizerLevel: 0
   plantName: Kumis Kucing
   seedName: Bibit Kumis Kucing
   harvestName: Kumis Kucing
   seedPrice: 5
   harvestPrice: 10
   toolSellPrice: 0
+  fertilizerBuyPrice: 0
+  fertilizerSellPrice: 0
   growthDuration: 20
   ispuSensitivity: 0.063
   ispuReductionWhenWatered: 1
   ispuIncreaseWhenNotWatered: 3
+  wateredSoilDurationHours: 1
   unwateredTimeLimit: 1
   unwateredTimeUnit: 1
+  maxWaterings: 3
   spriteStage1: {fileID: -7045618863827995847, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage2: {fileID: 8819440058779340312, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage3: {fileID: -6304462670440882108, guid: 37bc7f80b6933824396071d281e9a024, type: 3}

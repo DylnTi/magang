@@ -22,6 +22,8 @@ public class GridTile : MonoBehaviour
 
     [Tooltip("Sprite tanah setelah dicangkul. Isi jika sudah memiliki sprite-nya.")]
     [SerializeField] private Sprite tilledSoilSprite;
+    [Tooltip("Opsional. Jika kosong, kondisi basah ditampilkan dengan warna tanah yang lebih gelap.")]
+    [SerializeField] private Sprite wetTilledSoilSprite;
 
     [Tooltip("SpriteRenderer terpisah untuk sprite tanaman")]
     [SerializeField] private SpriteRenderer cropRenderer;
@@ -30,8 +32,8 @@ public class GridTile : MonoBehaviour
     [Tooltip("Jarak maksimal player ke pusat petak yang bisa dicangkul, ditanami, atau disiram.")]
     [SerializeField] private float interactionRange = 1.25f;
 
-    [Tooltip("Warna tanah setelah tanaman disiram.")]
-    [SerializeField] private Color wateredSoilColor = new Color(0.81f, 0.65f, 0.53f, 1f);
+    [Tooltip("Warna tanah setelah disiram, dibuat lebih gelap dari warna normal.")]
+    [SerializeField] private Color wateredSoilColor = new Color(0.55f, 0.42f, 0.34f, 1f);
     private Color originalSoilColor;
 
     // --- State tile saat ini ---
@@ -45,10 +47,9 @@ public class GridTile : MonoBehaviour
     private int appliedFertilizerLevel;
     private float fertilizerGrowthMultiplier = 1f;
     private int currentStage;
-    private int wateringsToday;
+    private float wateredDayProgress;
     private long dryPeriodStartedAtGameMinute;
     private bool hasDryPeriodStartTime;
-    private float growthTimer;
     private Sprite originalSoilSprite;
 
     /// <summary>Diset dari UI pemilihan bibit (tombol "Tanam Jahe", dll) sebelum pemain klik tile.</summary>
@@ -57,6 +58,7 @@ public class GridTile : MonoBehaviour
     public static event Action<CropData> OnSelectedCropChanged;
     public static event Action<ToolType> OnSelectedToolChanged;
     public static event Action OnPlantPopulationChanged;
+    public static event Action<CropData> OnCropPlanted;
     private static readonly HashSet<GridTile> ActiveTiles = new HashSet<GridTile>();
 
     public static void SelectCrop(CropData crop)
@@ -67,7 +69,7 @@ public class GridTile : MonoBehaviour
             return;
         }
 
-        if (crop.toolType != ToolType.None)
+        if (crop.toolType.IsTool())
         {
             Debug.Log($"{GetToolDisplayName(crop.toolType)} aktif");
             SelectTool(crop.toolType);
@@ -135,6 +137,11 @@ public class GridTile : MonoBehaviour
         return count;
     }
 
+    public static void NotifyPlantPopulationChanged()
+    {
+        OnPlantPopulationChanged?.Invoke();
+    }
+
     public static GridTile FindNearestHarvestable(Vector2 position)
     {
         GridTile nearestTile = null;
@@ -179,8 +186,6 @@ public class GridTile : MonoBehaviour
 
     public float BeginNewDay()
     {
-        wateringsToday = 0;
-
         if (!HasLivingPlant || isDead)
         {
             isWatered = false;
@@ -190,6 +195,29 @@ public class GridTile : MonoBehaviour
 
         bool missedWatering = !isWatered;
         float ispuIncrease = missedWatering ? cropData.ispuIncreaseWhenNotWatered : 0f;
+
+        if (isWatered && !IsFullyGrown)
+        {
+            float soilMultiplier = hasCompost ? fertilizerGrowthMultiplier : 1f;
+            float ispuMultiplier = hasCompost || ISPUManager.Instance == null
+                ? 1f
+                : ISPUManager.Instance.GetGrowthMultiplier(cropData.ispuSensitivity);
+            float eventMultiplier = EnvironmentalEventManager.Instance != null
+                ? EnvironmentalEventManager.Instance.CurrentGrowthMultiplier
+                : 1f;
+            wateredDayProgress += Mathf.Max(0.01f, soilMultiplier * ispuMultiplier * eventMultiplier);
+
+            while (currentStage < CropData.TotalStages - 1
+                && wateredDayProgress >= cropData.GetWateredDaysRequired(currentStage))
+            {
+                wateredDayProgress -= cropData.GetWateredDaysRequired(currentStage);
+                currentStage++;
+                Debug.Log($"[GridTile] Tanaman {cropData.plantName} di petak {name} tumbuh ke stage {currentStage + 1}/{CropData.TotalStages}.");
+            }
+
+            UpdateCropSprite();
+        }
+
         isWatered = false;
         RefreshSoilVisual();
         return ispuIncrease;
@@ -355,6 +383,8 @@ public class GridTile : MonoBehaviour
         isWatered = EnvironmentalEventManager.Instance != null
             && EnvironmentalEventManager.Instance.CurrentEvent != null
             && EnvironmentalEventManager.Instance.CurrentEvent.watersAllPlants;
+        if (isWatered)
+            StartDryPeriodTimer();
 
         if (soilRenderer != null)
         {
@@ -366,6 +396,7 @@ public class GridTile : MonoBehaviour
             RefreshSoilVisual();
         }
         Debug.Log("Lahan sudah dicangkul.");
+        SaveManager.SaveFarm();
     }
 
     private void PlantCrop()
@@ -394,46 +425,51 @@ public class GridTile : MonoBehaviour
         fertilizerGrowthMultiplier = 1f;
         isWithered = false;
         isDead = ISPUManager.Instance != null && ISPUManager.Instance.CurrentISPU >= 300f;
-        wateringsToday = 0;
+        wateredDayProgress = 0f;
         StartDryPeriodTimer();
         currentStage = 0;
-        growthTimer = 0f;
 
         UpdateCropSprite();
         OnPlantPopulationChanged?.Invoke();
+        OnCropPlanted?.Invoke(cropToPlant);
         Debug.Log($"[GridTile] Bibit {cropToPlant.GetSeedName()} telah tertanam di petak {name}.");
+        SaveManager.SaveFarm();
     }
 
     private void WaterCrop()
     {
-        if (!isPlanted)
+        if (!isTilled)
         {
-            Debug.Log($"[GridTile] Petak {name} belum memiliki tanaman untuk disiram.");
+            Debug.Log($"[GridTile] Petak {name} belum dicangkul, jadi belum bisa disiram.");
             return;
         }
 
-        if (isDead)
+        if (isPlanted && isDead)
         {
             Debug.Log($"Tanaman di petak {name} sudah mati dan tidak dapat diselamatkan.");
             return;
         }
 
-        if (wateringsToday >= Mathf.Max(1, cropData.maxWateringsPerDay))
+        if (isWatered)
         {
-            Debug.Log($"Tanaman {cropData.plantName} di petak {name} sudah mencapai batas penyiraman hari ini ({cropData.maxWateringsPerDay} kali).");
+            Debug.Log($"Tanaman di petak {name} sudah disiram hari ini.");
             return;
         }
 
-        wateringsToday++;
         isWatered = true;
-        StartDryPeriodTimer();
+        if (isPlanted)
+            StartDryPeriodTimer();
         RefreshSoilVisual();
         if (Player.Instance != null)
             Player.Instance.PlayWateringAnimation();
         if (ISPUManager.Instance != null && cropData != null)
             ISPUManager.Instance.ReduceISPU(cropData.ispuReductionWhenWatered);
-        RecoverFromWithering();
-        Debug.Log($"[GridTile] Tanaman di petak {name} sudah disiram. Pertumbuhan dimulai.");
+        if (isPlanted)
+            RecoverFromWithering();
+        Debug.Log(isPlanted
+            ? $"[GridTile] Tanaman di petak {name} sudah disiram. Pertumbuhan dimulai."
+            : $"[GridTile] Tanah di petak {name} sudah disiram.");
+        SaveManager.SaveFarm();
     }
 
     private void TryApplyCompost()
@@ -447,6 +483,7 @@ public class GridTile : MonoBehaviour
             appliedFertilizerLevel = level;
             fertilizerGrowthMultiplier = growthMultiplier;
             RefreshSoilVisual();
+            SaveManager.SaveFarm();
         }
     }
 
@@ -488,7 +525,7 @@ public class GridTile : MonoBehaviour
         isDead = false;
         hasDryPeriodStartTime = false;
         currentStage = 0;
-        growthTimer = 0f;
+        wateredDayProgress = 0f;
 
         if (cropRenderer != null)
             cropRenderer.sprite = null;
@@ -502,6 +539,7 @@ public class GridTile : MonoBehaviour
         }
 
         OnPlantPopulationChanged?.Invoke();
+        SaveManager.SaveFarm();
     }
 
     public bool TryConvertDeadPlantToCompost()
@@ -541,16 +579,13 @@ public class GridTile : MonoBehaviour
         hasDryPeriodStartTime = false;
         isTilled = true;
         currentStage = 0;
-        growthTimer = 0f;
+        wateredDayProgress = 0f;
 
         if (cropRenderer != null) cropRenderer.sprite = null;
-        if (soilRenderer != null)
-        {
-            soilRenderer.sprite = originalSoilSprite;
-            soilRenderer.color = originalSoilColor;
-        }
+        RefreshSoilVisual();
 
         OnPlantPopulationChanged?.Invoke();
+        SaveManager.SaveFarm();
     }
 
     private float GetHarvestQualityMultiplier()
@@ -577,37 +612,6 @@ public class GridTile : MonoBehaviour
     // ---------------------------------------------------------------
     // PERTUMBUHAN
     // ---------------------------------------------------------------
-
-    private void Update()
-    {
-        if (!isPlanted || isDead || !isWatered || IsFullyGrown
-            || (EnvironmentalEventManager.Instance != null && EnvironmentalEventManager.Instance.IsChallengeFailed))
-            return;
-
-        float baseSpeed = 1f;
-        float soilMultiplier = hasCompost ? fertilizerGrowthMultiplier : 1.0f;
-
-        // Kompos = kebal ISPU tinggi -> multiplier dipaksa 1 (normal), tidak kena penalti polusi
-        float ispuMultiplier = hasCompost || ISPUManager.Instance == null
-            ? 1f
-            : ISPUManager.Instance.GetGrowthMultiplier(cropData.ispuSensitivity);
-
-        float eventMultiplier = EnvironmentalEventManager.Instance != null
-            ? EnvironmentalEventManager.Instance.CurrentGrowthMultiplier
-            : 1f;
-
-        // Growth Speed = Base * Kompos * ISPU * Event
-        float growthSpeed = baseSpeed * soilMultiplier * ispuMultiplier * eventMultiplier;
-
-        growthTimer += Time.deltaTime * growthSpeed;
-        if (growthTimer >= cropData.growthDuration)
-        {
-            growthTimer = 0f;
-            currentStage = Mathf.Min(currentStage + 1, CropData.TotalStages - 1);
-            UpdateCropSprite();
-            Debug.Log($"[GridTile] Tanaman {cropData.plantName} di petak {name} tumbuh ke stage {currentStage + 1}/{CropData.TotalStages}.");
-        }
-    }
 
     private void UpdateCropSprite()
     {
@@ -638,7 +642,89 @@ public class GridTile : MonoBehaviour
     {
         if (soilRenderer == null) return;
 
-        soilRenderer.color = isWatered ? wateredSoilColor : originalSoilColor;
+        if (isTilled)
+        {
+            if (isWatered && wetTilledSoilSprite != null)
+                soilRenderer.sprite = wetTilledSoilSprite;
+            else if (tilledSoilSprite != null)
+                soilRenderer.sprite = tilledSoilSprite;
+        }
+        else if (originalSoilSprite != null)
+        {
+            soilRenderer.sprite = originalSoilSprite;
+        }
+
+        soilRenderer.color = isWatered && wetTilledSoilSprite == null
+            ? wateredSoilColor
+            : originalSoilColor;
+    }
+
+    public FarmTileSaveData CaptureSaveData()
+    {
+        Vector3 position = transform.position;
+        FarmTileSaveData data = new FarmTileSaveData
+        {
+            positionX = Mathf.RoundToInt(position.x * 1000f),
+            positionY = Mathf.RoundToInt(position.y * 1000f),
+            soil = new SoilData
+            {
+                isTilled = isTilled,
+                isWatered = isWatered,
+                hasCrop = isPlanted,
+                isHarvestable = IsFullyGrown
+            }
+        };
+
+        if (isPlanted && cropData != null)
+        {
+            data.crop = new CropInstance
+            {
+                cropId = cropData.GetStableId(),
+                stage = currentStage,
+                wateredDayProgress = wateredDayProgress,
+                isDead = isDead,
+                isWithered = isWithered,
+                hasCompost = hasCompost,
+                appliedFertilizerLevel = appliedFertilizerLevel,
+                fertilizerGrowthMultiplier = fertilizerGrowthMultiplier,
+                dryPeriodStartedAtGameMinute = dryPeriodStartedAtGameMinute,
+                hasDryPeriodStartTime = hasDryPeriodStartTime
+            };
+        }
+
+        return data;
+    }
+
+    public void RestoreSaveData(FarmTileSaveData data)
+    {
+        if (data == null || data.soil == null) return;
+
+        isTilled = data.soil.isTilled;
+        isWatered = data.soil.isWatered;
+        if (data.crop != null)
+        {
+            cropData = SaveManager.ResolveCropData(data.crop.cropId);
+            if (cropData != null)
+            {
+                isPlanted = true;
+                currentStage = Mathf.Clamp(data.crop.stage, 0, CropData.TotalStages - 1);
+                wateredDayProgress = Mathf.Max(0f, data.crop.wateredDayProgress);
+                isDead = data.crop.isDead;
+                isWithered = data.crop.isWithered;
+                hasCompost = data.crop.hasCompost;
+                appliedFertilizerLevel = data.crop.appliedFertilizerLevel;
+                fertilizerGrowthMultiplier = Mathf.Max(1f, data.crop.fertilizerGrowthMultiplier);
+                dryPeriodStartedAtGameMinute = data.crop.dryPeriodStartedAtGameMinute;
+                hasDryPeriodStartTime = data.crop.hasDryPeriodStartTime;
+                UpdateCropSprite();
+            }
+            else
+            {
+                Debug.LogWarning($"[GridTile] CropData dengan ID '{data.crop.cropId}' tidak ditemukan saat load.");
+            }
+        }
+
+        RefreshSoilVisual();
     }
 
     private void RecoverFromWithering()
@@ -668,7 +754,7 @@ public class GridTile : MonoBehaviour
 
     private void HandleTimeChanged(int day, int hour, int minute)
     {
-        if (!HasLivingPlant || isDead || isWatered || cropData == null)
+        if (!HasLivingPlant || isDead || cropData == null)
             return;
 
         long currentGameMinute = GetGameTimeMinute(day, hour, minute);
@@ -687,6 +773,8 @@ public class GridTile : MonoBehaviour
         if (currentGameMinute - dryPeriodStartedAtGameMinute < limitInMinutes)
             return;
 
+        isWatered = false;
+        RefreshSoilVisual();
         isWithered = true;
         isDead = true;
         UpdateCropSprite();
@@ -694,6 +782,7 @@ public class GridTile : MonoBehaviour
         EnvironmentalEventManager.Instance?.FailChallenge(
             $"{cropData.plantName} layu dan mati karena tidak disiram selama {cropData.unwateredTimeLimit:0.##} " +
             $"{(cropData.unwateredTimeUnit == UnwateredTimeUnit.Days ? "hari" : "jam")}.");
+        SaveManager.SaveFarm();
     }
 
     private static long GetGameTimeMinute(int day, int hour, int minute)
@@ -708,6 +797,7 @@ public class GridTile : MonoBehaviour
             isDead = true;
             UpdateCropSprite();
             OnPlantPopulationChanged?.Invoke();
+            SaveManager.SaveFarm();
         }
     }
 }

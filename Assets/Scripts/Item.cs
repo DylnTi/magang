@@ -5,7 +5,16 @@ public enum ToolType
 {
     None,
     Hoe,
-    WateringCan
+    WateringCan,
+    Pupuk
+}
+
+public static class ToolTypeExtensions
+{
+    public static bool IsTool(this ToolType type)
+    {
+        return type == ToolType.Hoe || type == ToolType.WateringCan;
+    }
 }
 
 [CreateAssetMenu(fileName = "New Item", menuName = "Scriptable Objects/Item")]
@@ -23,6 +32,9 @@ public class Item : ScriptableObject
     [Header("Khusus Bibit (kosongkan kalau bukan bibit)")]
     [Tooltip("Kalau diisi, item ini adalah bibit. Diklik (bukan di-drag) buat pilih jadi bibit aktif ditanam.")]
     public CropData linkedCropData;
+
+    [Header("Khusus Pupuk dari CropData")]
+    public CropData linkedFertilizerCropData;
 
     [Header("Khusus Alat dari CropData")]
     public CropData linkedToolCropData;

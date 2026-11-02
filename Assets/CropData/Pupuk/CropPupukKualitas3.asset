@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9464bdea1444c2447ae8ccf8f97b711d, type: 3}
+  m_Name: CropPupukKualitas3
+  m_EditorClassIdentifier: Assembly-CSharp::CropData
+  toolType: 3
+  fertilizerLevel: 3
+  plantName: Pupuk Kualitas 3
+  seedName: 
+  harvestName: 
+  seedPrice: 0
+  harvestPrice: 0
+  toolSellPrice: 0
+  fertilizerBuyPrice: 45
+  fertilizerSellPrice: 30
+  growthDuration: 20
+  ispuSensitivity: 0.5
+  ispuReductionWhenWatered: 2
+  ispuIncreaseWhenNotWatered: 3
+  unwateredTimeLimit: 1
+  unwateredTimeUnit: 1
+  maxWateringsPerDay: 3
+  spriteStage1: {fileID: 0}
+  spriteStage2: {fileID: 0}
+  spriteStage3: {fileID: 0}
+  spriteHarvest: {fileID: 0}
+  deadSprite: {fileID: 0}
+  seedInventoryIcon: {fileID: 0}
+  harvestInventoryIcon: {fileID: 8989409845350190286, guid: d12cc760aefb32941bd9602eacf62010, type: 3}
+  toolIcon: {fileID: 0}

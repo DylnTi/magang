@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,40 +5,46 @@ using UnityEngine.UI;
 public class AchievementManager : MonoBehaviour
 {
     private const string HarvestCountKey = "Achievement_HarvestCount";
-    private const string GoodAirDaysKey = "Achievement_GoodAirDays";
+    private const string PlantedCountKey = "Achievement_PlantedCount";
     private static readonly string[] AchievementIds =
     {
         "green_beginner", "herbal_farmer", "productive_villager", "healthy_village", "wanasari_hero"
     };
     private static readonly string[] AchievementTitles =
     {
-        "Pemula Hijau", "Petani Herbal", "Warga Produktif", "Desa Sehat", "Pahlawan Wanasari"
+        "Pemula Hijau", "100 Hasil Panen Semua", "Warga Produktif", "Desa Sehat", "Pahlawan Wanasari"
     };
-    private static readonly string[] AchievementRequirements =
+    [SerializeField, TextArea] private string[] achievementRequirements =
     {
-        "Panen 10 tanaman", "Membuka semua jenis tanaman", "Mengumpulkan 500 koin",
-        "Menurunkan ISPU ke kategori Baik", "Menjaga ISPU Baik selama 30 hari"
+        "Tanam 50 tanaman (semua jenis)", "Panen 100 hasil (semua jenis)", "Panen 500 hasil (semua jenis)",
+        "Turunkan ISPU ke bawah 80", "Turunkan ISPU ke bawah 100"
     };
+
+    [Header("Target Pencapaian")]
+    [SerializeField, Min(1)] private int plantsRequired = 50;
+    [SerializeField, Min(1)] private int harvestRequiredForFirst = 100;
+    [SerializeField, Min(1)] private int harvestRequiredForSecond = 500;
+    [SerializeField, Min(0f)] private float healthyVillageISPUTarget = 80f;
+    [SerializeField, Min(0f)] private float wanasariHeroISPUTarget = 100f;
 
     [Header("UI Prestasi Manual")]
     [SerializeField] private Button togglePanelButton;
     [SerializeField] private GameObject achievementPanel;
+    [SerializeField] private Slider[] achievementProgressSliders = new Slider[5];
     [SerializeField] private TMP_Text[] achievementStatusTexts = new TMP_Text[5];
-    [SerializeField] private GameObject achievementToastPanel;
-    [SerializeField] private TMP_Text achievementToastText;
-    [SerializeField, Min(0.1f)] private float toastDuration = 4f;
+    [SerializeField] private TMP_Text[] achievementDescriptionTexts = new TMP_Text[5];
+    [SerializeField] private GameObject[] unlockedIndicators = new GameObject[5];
+    [SerializeField] private GameObject[] lockedIndicators = new GameObject[5];
 
-    private readonly HashSet<CropData> unlockedCrops = new HashSet<CropData>();
-    private CropData[] localCrops;
+    private int plantedCount;
     private int harvestCount;
-    private int goodAirDays;
-    private float previousISPU;
-    private bool hasObservedISPU;
-    private Coroutine hideToastRoutine;
+    private float previousISPU = float.NaN;
     private static AchievementManager Instance { get; set; }
 
     private void Awake()
     {
+        NormalizeAchievementRequirements();
+
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -48,15 +52,51 @@ public class AchievementManager : MonoBehaviour
         }
 
         Instance = this;
+        ClearAchievementProgressData();
+        PlayerPrefs.Save();
+
         harvestCount = PlayerPrefs.GetInt(HarvestCountKey, 0);
-        goodAirDays = PlayerPrefs.GetInt(GoodAirDaysKey, 0);
+        plantedCount = PlayerPrefs.GetInt(PlantedCountKey, 0);
+        previousISPU = ISPUManager.Instance != null ? ISPUManager.Instance.CurrentISPU : float.NaN;
+    }
+
+    private void OnValidate()
+    {
+        NormalizeAchievementRequirements();
+    }
+
+    private void NormalizeAchievementRequirements()
+    {
+        plantsRequired = Mathf.Max(1, plantsRequired);
+        harvestRequiredForFirst = Mathf.Max(1, harvestRequiredForFirst);
+        harvestRequiredForSecond = Mathf.Max(1, harvestRequiredForSecond);
+        healthyVillageISPUTarget = Mathf.Clamp(healthyVillageISPUTarget, 0f, 499.99f);
+        wanasariHeroISPUTarget = Mathf.Clamp(wanasariHeroISPUTarget, 0f, 499.99f);
+
+        if (achievementRequirements == null || achievementRequirements.Length < AchievementIds.Length)
+        {
+            achievementRequirements = new[]
+            {
+                "Tanam 50 tanaman (semua jenis)",
+                "Panen 100 hasil (semua jenis)",
+                "Panen 500 hasil (semua jenis)",
+                "Turunkan ISPU ke bawah 80",
+                "Turunkan ISPU ke bawah 100"
+            };
+            return;
+        }
+
+        achievementRequirements[0] = $"Tanam {plantsRequired} tanaman (semua jenis)";
+        achievementRequirements[1] = $"Panen {harvestRequiredForFirst} hasil (semua jenis)";
+        achievementRequirements[2] = $"Panen {harvestRequiredForSecond} hasil (semua jenis)";
+        achievementRequirements[3] = $"Turunkan ISPU ke bawah {healthyVillageISPUTarget:0.##}";
+        achievementRequirements[4] = $"Turunkan ISPU ke bawah {wanasariHeroISPUTarget:0.##}";
     }
 
     private void OnEnable()
     {
         InventoryManager.OnHarvestCollected += HandleHarvestCollected;
-        InventoryManager.OnSeedCountChanged += HandleSeedCountChanged;
-        CoinManager.OnCoinsChanged += HandleCoinsChanged;
+        GridTile.OnCropPlanted += HandleCropPlanted;
         ISPUManager.OnISPUChanged += HandleISPUChanged;
         GameTimeManager.OnDayChanged += HandleDayChanged;
         if (togglePanelButton != null)
@@ -65,54 +105,24 @@ public class AchievementManager : MonoBehaviour
 
     private void Start()
     {
-        ResolveAchievementStatusTexts();
-        localCrops = Resources.FindObjectsOfTypeAll<CropData>();
-        foreach (CropData crop in localCrops)
-        {
-            if (crop != null && crop.toolType == ToolType.None
-                && PlayerPrefs.GetInt(GetCropUnlockKey(crop), 0) == 1)
-                unlockedCrops.Add(crop);
-        }
-
-        if (InventoryManager.Instance != null)
-        {
-            foreach (KeyValuePair<CropData, int> seed in InventoryManager.Instance.AllSeeds)
-            {
-                if (seed.Value > 0)
-                    HandleSeedCountChanged(seed.Key, seed.Value);
-            }
-        }
-
-        if (harvestCount >= 10)
-            Award("green_beginner", "Pemula Hijau", "Memanen 10 tanaman.");
-        CheckAllCropsUnlocked();
-
-        if (CoinManager.Instance != null)
-            HandleCoinsChanged(CoinManager.Instance.Coins);
+        CheckPlantingAchievement();
+        CheckHundredHarvestAchievement();
+        CheckHarvestAchievement();
         if (ISPUManager.Instance != null)
-        {
-            previousISPU = ISPUManager.Instance.CurrentISPU;
-            hasObservedISPU = true;
             HandleISPUChanged(ISPUManager.Instance.CurrentISPU, null);
-        }
 
+        RefreshAchievementProgressSliders();
         RefreshAchievementPanel();
     }
 
     private void OnDisable()
     {
         InventoryManager.OnHarvestCollected -= HandleHarvestCollected;
-        InventoryManager.OnSeedCountChanged -= HandleSeedCountChanged;
-        CoinManager.OnCoinsChanged -= HandleCoinsChanged;
+        GridTile.OnCropPlanted -= HandleCropPlanted;
         ISPUManager.OnISPUChanged -= HandleISPUChanged;
         GameTimeManager.OnDayChanged -= HandleDayChanged;
         if (togglePanelButton != null)
             togglePanelButton.onClick.RemoveListener(ToggleAchievementPanel);
-        if (hideToastRoutine != null)
-        {
-            StopCoroutine(hideToastRoutine);
-            hideToastRoutine = null;
-        }
     }
 
     private void OnDestroy()
@@ -123,74 +133,63 @@ public class AchievementManager : MonoBehaviour
 
     private void HandleHarvestCollected(CropData crop, int amount)
     {
-        harvestCount += amount;
-        PlayerPrefs.SetInt(HarvestCountKey, harvestCount);
-        if (harvestCount >= 10)
-            Award("green_beginner", "Pemula Hijau", "Memanen 10 tanaman.");
-    }
-
-    private void HandleSeedCountChanged(CropData crop, int amount)
-    {
-        if (crop == null || amount <= 0 || crop.toolType != ToolType.None)
+        if (crop == null || amount <= 0)
             return;
 
-        unlockedCrops.Add(crop);
-        PlayerPrefs.SetInt(GetCropUnlockKey(crop), 1);
-        CheckAllCropsUnlocked();
+        harvestCount += amount;
+        PlayerPrefs.SetInt(HarvestCountKey, harvestCount);
+        RefreshAchievementProgressSliders();
+        CheckHundredHarvestAchievement();
+        CheckHarvestAchievement();
     }
 
-    private void HandleCoinsChanged(int amount)
+    private void HandleCropPlanted(CropData crop)
     {
-        if (amount >= 500)
-            Award("productive_villager", "Warga Produktif", "Mengumpulkan 500 koin.");
-    }
+        if (crop == null)
+            return;
 
-    private void HandleISPUChanged(float value, string status)
-    {
-        if (hasObservedISPU && previousISPU > ISPUManager.GoodMaxISPU
-            && value <= ISPUManager.GoodMaxISPU)
-        {
-            Award("healthy_village", "Desa Sehat", "Menurunkan ISPU ke kategori Baik.");
-        }
-
-        if (value > ISPUManager.GoodMaxISPU && goodAirDays > 0)
-        {
-            goodAirDays = 0;
-            PlayerPrefs.SetInt(GoodAirDaysKey, goodAirDays);
-        }
-
-        previousISPU = value;
-        hasObservedISPU = true;
+        plantedCount++;
+        PlayerPrefs.SetInt(PlantedCountKey, plantedCount);
+        RefreshAchievementProgressSliders();
+        CheckPlantingAchievement();
     }
 
     private void HandleDayChanged(int day)
     {
-        float ispu = ISPUManager.Instance != null ? ISPUManager.Instance.CurrentISPU : float.MaxValue;
-        goodAirDays = ispu <= ISPUManager.GoodMaxISPU ? goodAirDays + 1 : 0;
-        PlayerPrefs.SetInt(GoodAirDaysKey, goodAirDays);
-
-        if (goodAirDays >= 30)
-            Award("wanasari_hero", "Pahlawan Wanasari", "Menjaga ISPU kategori Baik selama 30 hari.");
+        ResetAchievementProgress();
     }
 
-    private void CheckAllCropsUnlocked()
+    private void HandleISPUChanged(float value, string status)
     {
-        if (localCrops == null || localCrops.Length == 0)
-            return;
-
-        int requiredCount = 0;
-        foreach (CropData crop in localCrops)
+        if (!float.IsNaN(previousISPU) && !Mathf.Approximately(value, previousISPU))
         {
-            if (crop == null || crop.toolType != ToolType.None)
-                continue;
+            if (value < wanasariHeroISPUTarget)
+                Award("wanasari_hero", "Pahlawan Wanasari", "Menurunkan ISPU ke bawah 100.");
 
-            requiredCount++;
-            if (!unlockedCrops.Contains(crop))
-                return;
+            if (value < healthyVillageISPUTarget)
+                Award("healthy_village", "Desa Sehat", "Menurunkan ISPU ke bawah 80.");
         }
 
-        if (requiredCount > 0)
-            Award("herbal_farmer", "Petani Herbal", "Membuka semua jenis tanaman lokal.");
+        previousISPU = value;
+        RefreshAchievementProgressSliders(value);
+    }
+
+    private void CheckPlantingAchievement()
+    {
+        if (plantedCount >= plantsRequired)
+            Award("green_beginner", "Pemula Hijau", "Menanam 50 tanaman.");
+    }
+
+    private void CheckHundredHarvestAchievement()
+    {
+        if (harvestCount >= harvestRequiredForFirst)
+            Award("herbal_farmer", AchievementTitles[1], "Memanen 100 hasil dari semua jenis tanaman.");
+    }
+
+    private void CheckHarvestAchievement()
+    {
+        if (harvestCount >= harvestRequiredForSecond)
+            Award("productive_villager", "Warga Produktif", "Memanen 500 hasil.");
     }
 
     private void Award(string id, string title, string description)
@@ -200,14 +199,28 @@ public class AchievementManager : MonoBehaviour
 
         PlayerPrefs.SetInt($"Achievement_{id}", 1);
         PlayerPrefs.Save();
-        ShowToast(title, description);
+        RefreshAchievementProgressSliders();
         RefreshAchievementPanel();
         Debug.Log($"Prestasi diraih: {title} - {description}");
     }
 
-    private static string GetCropUnlockKey(CropData crop)
+    [ContextMenu("Reset Achievement Progress")]
+    public void ResetAchievementProgress()
     {
-        return $"Achievement_Crop_{crop.name}";
+        ClearAchievementProgressData();
+        PlayerPrefs.Save();
+        harvestCount = 0;
+        plantedCount = 0;
+        RefreshAchievementProgressSliders();
+        RefreshAchievementPanel();
+    }
+
+    private static void ClearAchievementProgressData()
+    {
+        PlayerPrefs.DeleteKey(HarvestCountKey);
+        PlayerPrefs.DeleteKey(PlantedCountKey);
+        foreach (string achievementId in AchievementIds)
+            PlayerPrefs.DeleteKey($"Achievement_{achievementId}");
     }
 
     public void ToggleAchievementPanel()
@@ -228,77 +241,65 @@ public class AchievementManager : MonoBehaviour
             achievementPanel.SetActive(false);
     }
 
-    public void HideAchievementToast()
-    {
-        if (achievementToastPanel != null)
-            achievementToastPanel.SetActive(false);
-    }
-
     private void RefreshAchievementPanel()
     {
-        if (achievementStatusTexts == null)
+        for (int i = 0; i < AchievementIds.Length; i++)
+        {
+            bool achieved = PlayerPrefs.GetInt($"Achievement_{AchievementIds[i]}", 0) == 1;
+            if (achievementStatusTexts != null && i < achievementStatusTexts.Length && achievementStatusTexts[i] != null)
+                achievementStatusTexts[i].text = AchievementTitles[i];
+
+            if (achievementDescriptionTexts != null
+                && i < achievementDescriptionTexts.Length
+                && achievementDescriptionTexts[i] != null
+                && achievementRequirements != null
+                && i < achievementRequirements.Length)
+                achievementDescriptionTexts[i].text = achievementRequirements[i];
+
+            if (unlockedIndicators != null && i < unlockedIndicators.Length && unlockedIndicators[i] != null)
+                unlockedIndicators[i].SetActive(achieved);
+            if (lockedIndicators != null && i < lockedIndicators.Length && lockedIndicators[i] != null)
+                lockedIndicators[i].SetActive(!achieved);
+        }
+    }
+
+    private void RefreshAchievementProgressSliders(float currentISPU = float.NaN)
+    {
+        if (achievementProgressSliders == null)
             return;
 
-        for (int i = 0; i < achievementStatusTexts.Length && i < AchievementIds.Length; i++)
+        if (float.IsNaN(currentISPU))
+            currentISPU = ISPUManager.Instance != null ? ISPUManager.Instance.CurrentISPU : 0f;
+
+        float[] progress =
         {
-            if (achievementStatusTexts[i] == null)
+            Mathf.Clamp01((float)plantedCount / plantsRequired),
+            Mathf.Clamp01((float)harvestCount / harvestRequiredForFirst),
+            Mathf.Clamp01((float)harvestCount / harvestRequiredForSecond),
+            GetISPUProgress(currentISPU, healthyVillageISPUTarget),
+            GetISPUProgress(currentISPU, wanasariHeroISPUTarget)
+        };
+
+        for (int i = 0; i < achievementProgressSliders.Length && i < progress.Length; i++)
+        {
+            Slider slider = achievementProgressSliders[i];
+            if (slider == null)
                 continue;
 
-            bool achieved = PlayerPrefs.GetInt($"Achievement_{AchievementIds[i]}", 0) == 1;
-            achievementStatusTexts[i].text = $"{AchievementTitles[i]}  |  {(achieved ? "TERBUKA" : "TERKUNCI")}";
-            achievementStatusTexts[i].color = achieved ? new Color(0.72f, 0.94f, 0.68f) : new Color(0.82f, 0.84f, 0.8f);
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            slider.interactable = false;
+            float value = PlayerPrefs.GetInt($"Achievement_{AchievementIds[i]}", 0) == 1
+                ? 1f
+                : progress[i];
+            slider.SetValueWithoutNotify(value);
         }
     }
 
-    private void ResolveAchievementStatusTexts()
+    private static float GetISPUProgress(float currentValue, float targetValue)
     {
-        bool hasAllReferences = achievementStatusTexts != null
-            && achievementStatusTexts.Length >= AchievementIds.Length;
-        if (hasAllReferences)
-        {
-            for (int i = 0; i < AchievementIds.Length; i++)
-            {
-                if (achievementStatusTexts[i] == null)
-                {
-                    hasAllReferences = false;
-                    break;
-                }
-            }
-        }
-
-        if (hasAllReferences || achievementPanel == null)
-            return;
-
-        TMP_Text[] panelTexts = achievementPanel.GetComponentsInChildren<TMP_Text>(true);
-        if (panelTexts.Length < AchievementIds.Length)
-        {
-            Debug.LogWarning("Panel prestasi membutuhkan 5 TMP Text untuk menampilkan daftar capaian.", this);
-            return;
-        }
-
-        achievementStatusTexts = new TMP_Text[AchievementIds.Length];
-        int firstStatusText = panelTexts.Length - AchievementIds.Length;
-        for (int i = 0; i < AchievementIds.Length; i++)
-            achievementStatusTexts[i] = panelTexts[firstStatusText + i];
+        return Mathf.Clamp01((500f - currentValue) / Mathf.Max(0.01f, 500f - targetValue));
     }
 
-    private void ShowToast(string title, string description)
-    {
-        if (achievementToastPanel == null || achievementToastText == null)
-            return;
-
-        achievementToastText.text = $"PRESTASI DIRAIH\n{title}\n{description}";
-        achievementToastPanel.SetActive(true);
-        if (hideToastRoutine != null)
-            StopCoroutine(hideToastRoutine);
-        hideToastRoutine = StartCoroutine(HideToastAfterDelay());
-    }
-
-    private IEnumerator HideToastAfterDelay()
-    {
-        yield return new WaitForSecondsRealtime(toastDuration);
-        if (achievementToastPanel != null)
-            achievementToastPanel.SetActive(false);
-        hideToastRoutine = null;
-    }
 }
