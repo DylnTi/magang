@@ -78808,6 +78808,7 @@ Transform:
   - {fileID: 546178458}
   - {fileID: 1730984686}
   - {fileID: 742373984}
+  - {fileID: 1035611091}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &531752100
@@ -79343,7 +79344,8 @@ MonoBehaviour:
   startingDay: 1
   startingHour: 6
   startingMinute: 0
-  realSecondsPer5Minutes: 2
+  gameMinutesPerTick: 5
+  realSecondsPerTick: 2
 --- !u!1001 &551467775
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -92648,7 +92650,7 @@ GameObject:
   - component: {fileID: 1035611090}
   - component: {fileID: 1035611089}
   m_Layer: 0
-  m_Name: Coin
+  m_Name: CoinManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92689,12 +92691,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1035611087}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -22.02383, y: 23.43465, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -28.0933, y: 26.819431, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 531628699}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1036732202
 GameObject:
@@ -94117,6 +94119,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ISPUManager
   currentISPU: 145
+  maxEnvironmentISPU: 500
 --- !u!114 &1118766577
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -94304,7 +94307,7 @@ MonoBehaviour:
   - eventName: Kabut Asam
     description: Kabut asam sangat berbahaya bagi kualitas udara dan tanaman.
     band: 3
-    weight: 100
+    weight: 20
     ispuChange: 0.4
     plantGrowthMultiplier: 0.1
     watersAllPlants: 0
@@ -94313,7 +94316,30 @@ MonoBehaviour:
     showsAwanAsamEffect: 1
     showsGoodCloudEffect: 0
     showsBadCloudEffect: 0
-  ispuFailureThreshold: 300
+  - eventName: Kabut Beracun
+    description: Kabut asam sangat berbahaya bagi kualitas udara dan tanaman.
+    band: 4
+    weight: 30
+    ispuChange: 0.4
+    plantGrowthMultiplier: 0.1
+    watersAllPlants: 0
+    showsRainEffect: 0
+    showsBadRainEffect: 1
+    showsAwanAsamEffect: 1
+    showsGoodCloudEffect: 0
+    showsBadCloudEffect: 1
+  - eventName: Hujan Pembersih Udara
+    description: Kabut asam sangat berbahaya bagi kualitas udara dan tanaman.
+    band: 4
+    weight: 20
+    ispuChange: -0.5
+    plantGrowthMultiplier: 0.6
+    watersAllPlants: 0
+    showsRainEffect: 0
+    showsBadRainEffect: 1
+    showsAwanAsamEffect: 1
+    showsGoodCloudEffect: 0
+    showsBadCloudEffect: 1
   rainEffect: {fileID: 1172048496}
   badRainEffect: {fileID: 1626034540}
   AwanAsamEffect: {fileID: 750610876}
@@ -209173,7 +209199,6 @@ SceneRoots:
   - {fileID: 531628699}
   - {fileID: 1895306289}
   - {fileID: 2122864389}
-  - {fileID: 1035611091}
   - {fileID: 964855068}
   - {fileID: 361161071}
   - {fileID: 849959634}

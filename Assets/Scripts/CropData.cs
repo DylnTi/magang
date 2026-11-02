@@ -1,22 +1,12 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-public enum UnwateredTimeUnit
-{
-    Hours,
-    Days
-}
-
 /// <summary>
 /// Data satu jenis tanaman TOGA. Buat lewat: klik kanan Project -> Create -> Berkebun TOGA -> Crop Data.
 /// </summary>
 [CreateAssetMenu(fileName = "NewCropData", menuName = "Berkebun TOGA/Crop Data")]
 public class CropData : ScriptableObject
 {
-    [Header("Identitas Save")]
-    [Tooltip("ID stabil untuk save. Jika kosong, nama asset dipakai.")]
-    public string cropId;
-
     [Header("Jenis Data")]
     [Tooltip("Pilih Pupuk untuk data pupuk, atau jenis alat jika asset ini dipakai sebagai alat.")]
     public ToolType toolType = ToolType.None;
@@ -36,29 +26,34 @@ public class CropData : ScriptableObject
     [Min(0)] public int fertilizerSellPrice = 0;
 
     [Header("Pertumbuhan")]
-    [Tooltip("Legacy: pertumbuhan farm sekarang dihitung saat pergantian hari, bukan timer realtime.")]
-    public float growthDuration = 20f;
+    [Tooltip("Durasi tiap transisi dalam jam game. Growth berjalan selama tanah basah.")]
+    [FormerlySerializedAs("stageDurations")]
+    public int[] stageDurationsHours = { 1, 2, 2 };
 
-    [Tooltip("Jumlah hari tersiram yang diperlukan untuk naik dari setiap stage. Stage terakhir diabaikan.")]
-    public int[] wateredDaysPerStage = { 2, 2, 3, 2 };
-
-    [Range(0f, 1f)]
-    [Tooltip("0 = tidak terpengaruh ISPU, 1 = paling terdampak polusi udara")]
+    [Min(0f)]
+    [Tooltip("Pengali ISPU efektif tanaman. Contoh: 0.5 berarti setengah dari ISPU global.")]
     public float ispuSensitivity = 0.5f;
 
+    [Min(0)]
+    [Tooltip("Tanaman mati saat ISPU efektif melewati toleransi ini.")]
+    public int ispuTolerance = 300;
+
     [Header("Perubahan ISPU")]
-    [Min(0)] public float ispuReductionWhenWatered = 2f;
-    [Min(0)] public float ispuIncreaseWhenNotWatered = 3f;
+    [Min(0), Tooltip("Pengurangan ISPU global sekali per hari jika tanaman disiram.")]
+    [FormerlySerializedAs("ispuReductionWhenWatered")]
+    public float ispuReductionPerWater = 1f;
+    [Min(0), Tooltip("Kenaikan ISPU global sekali per hari jika tanaman tidak disiram.")]
+    [FormerlySerializedAs("ispuIncreaseWhenNotWatered")]
+    public float ispuIncreasePerDryDay = 3f;
+    [Min(0), Tooltip("Pengurangan ISPU global ketika tanaman ini dipanen.")]
+    public float ispuReductionPerHarvest;
 
     [Header("Ketahanan Tanpa Air")]
-    [Min(0.01f)]
-    [Tooltip("Lama tanaman dapat bertahan tanpa disiram sebelum mati. Waktu mengikuti jam dalam game.")]
-    public float unwateredTimeLimit = 1f;
-    public UnwateredTimeUnit unwateredTimeUnit = UnwateredTimeUnit.Days;
-    [Min(1)]
-    [Tooltip("Jumlah maksimal penyiraman manual selama satu masa tanam.")]
-    [UnityEngine.Serialization.FormerlySerializedAs("maxWateringsPerDay")]
-    public int maxWaterings = 3;
+    [Min(1), Tooltip("Lama tanah tetap basah setelah disiram, dalam jam game.")]
+    public int soilWetDurationHours = 2;
+    [Min(0), FormerlySerializedAs("maxDryDays")]
+    [Tooltip("Tanaman layu setelah tanah kering selama jumlah jam game ini.")]
+    public int maxDryHours = 2;
 
     [Header("Sprite per Stage (di atas tanah)")]
     public Sprite spriteStage1;  // bibit / baru ditanam
@@ -80,20 +75,15 @@ public class CropData : ScriptableObject
     [Tooltip("Khusus CropData alat. Isi gambar cangkul/penyiram yang tampil di toolbar.")]
     public Sprite toolIcon;
 
-    /// <summary>Stage 0-3 tumbuh; stage 4 siap panen.</summary>
-    public const int TotalStages = 5;
+    public int StageCount => Mathf.Max(2, (stageDurationsHours != null ? stageDurationsHours.Length : 0) + 1);
+    public int HarvestStage => StageCount - 1;
 
-    public string GetStableId()
+    public int GetStageDurationHours(int stage)
     {
-        return string.IsNullOrWhiteSpace(cropId) ? name : cropId.Trim();
-    }
-
-    public int GetWateredDaysRequired(int stage)
-    {
-        if (wateredDaysPerStage == null || stage < 0 || stage >= wateredDaysPerStage.Length)
+        if (stageDurationsHours == null || stage < 0 || stage >= stageDurationsHours.Length)
             return 1;
 
-        return Mathf.Max(1, wateredDaysPerStage[stage]);
+        return Mathf.Max(1, stageDurationsHours[stage]);
     }
 
     public bool IsFertilizerProduct => toolType == ToolType.Pupuk;
@@ -131,16 +121,18 @@ public class CropData : ScriptableObject
         return toolIcon != null ? toolIcon : harvestInventoryIcon;
     }
 
-    /// <summary>Ambil sprite berdasarkan index stage (0=bibit sampai 4=siap panen).</summary>
+    /// <summary>Ambil sprite berdasarkan index stage; stage terakhir selalu sprite panen.</summary>
     public Sprite GetSprite(int stage)
     {
+        if (stage >= HarvestStage)
+            return spriteHarvest;
+
         return stage switch
         {
             0 => spriteStage1,
             1 => spriteStage2,
             2 => spriteStage3,
-            3 => spriteMature != null ? spriteMature : spriteStage3,
-            _ => spriteHarvest
+            _ => spriteMature != null ? spriteMature : spriteStage3
         };
     }
 }

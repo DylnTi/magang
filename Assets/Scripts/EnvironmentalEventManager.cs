@@ -13,9 +13,6 @@ public class EnvironmentalEventManager : MonoBehaviour
     [Header("Event Harian")]
     [SerializeField] private List<EnvironmentalEventData> eventPool = CreateDefaultEventPool();
 
-    [Header("Challenge Tanaman")]
-    [SerializeField, Range(0f, 500f)] private float ispuFailureThreshold = 300f;
-
     [Header("Efek Cuaca")]
     [SerializeField] private ParticleSystem rainEffect;
     [SerializeField] private ParticleSystem badRainEffect;
@@ -178,6 +175,35 @@ public class EnvironmentalEventManager : MonoBehaviour
                 weight = 10,
                 ispuChange = 0.5f,
                 plantGrowthMultiplier = 0.1f
+            },
+            new EnvironmentalEventData
+            {
+                eventName = "Kabut Beracun",
+                description = "ISPU berbahaya memperlambat pertumbuhan, tetapi tanaman masih dapat tumbuh.",
+                band = EnvironmentalEventBand.Hazardous,
+                weight = 50,
+                ispuChange = 0.5f,
+                plantGrowthMultiplier = 0.25f
+            },
+            new EnvironmentalEventData
+            {
+                eventName = "Badai Polusi",
+                description = "Badai polusi menghambat pertumbuhan tanaman secara signifikan.",
+                band = EnvironmentalEventBand.Hazardous,
+                weight = 30,
+                ispuChange = 0.75f,
+                plantGrowthMultiplier = 0.15f
+            },
+            new EnvironmentalEventData
+            {
+                eventName = "Hujan Pembersih Udara",
+                description = "Hujan menurunkan ISPU dan menyirami lahan; tanaman tetap dapat diproduksi.",
+                band = EnvironmentalEventBand.Hazardous,
+                weight = 20,
+                ispuChange = -0.5f,
+                plantGrowthMultiplier = 0.5f,
+                watersAllPlants = true,
+                showsRainEffect = true
             }
         };
     }
@@ -215,7 +241,7 @@ public class EnvironmentalEventManager : MonoBehaviour
         int day = GameTimeManager.Instance != null ? GameTimeManager.Instance.CurrentDay : 1;
         if (ISPUManager.Instance != null)
             UpdateCloudEffects(ISPUManager.Instance.CurrentISPU);
-        StartNewDay(day);
+        StartNewDay(day, false);
     }
 
     private void HandleTimeChanged(int day, int hour, int minute)
@@ -252,24 +278,16 @@ public class EnvironmentalEventManager : MonoBehaviour
     private void HandleDayChanged(int day)
     {
         if (IsChallengeFailed) return;
-        StartNewDay(day);
+        StartNewDay(day, true);
     }
 
-    private void StartNewDay(int day)
+    private void StartNewDay(int day, bool resolveFarm)
     {
         if (IsChallengeFailed) return;
 
-        GridTile[] tiles = FindObjectsByType<GridTile>();
-        float unwateredIncrease = 0f;
-
-        foreach (GridTile tile in tiles)
-        {
-            if (tile != null)
-                unwateredIncrease += tile.BeginNewDay();
-        }
-
-        if (ISPUManager.Instance != null)
-            ISPUManager.Instance.ChangeISPU(unwateredIncrease);
+        GridTile[] tiles = FindObjectsByType<GridTile>(FindObjectsSortMode.None);
+        if (resolveFarm)
+            FarmManager.ResolveDaily(tiles);
 
         if (IsChallengeFailed) return;
 
@@ -379,8 +397,6 @@ public class EnvironmentalEventManager : MonoBehaviour
     private void HandleISPUChanged(float value, string status)
     {
         UpdateCloudEffects(value);
-        if (value > ispuFailureThreshold)
-            FailChallenge($"Challenge gagal karena ISPU melewati batas {ispuFailureThreshold:0.0} (nilai: {value:0.0}).");
     }
 
     private EnvironmentalEventData ChooseEvent()
@@ -393,13 +409,13 @@ public class EnvironmentalEventManager : MonoBehaviour
 
         EnvironmentalEventBand currentBand = GetBandForISPU(ISPUManager.Instance.CurrentISPU);
         List<EnvironmentalEventData> candidates = eventPool;
-        if (!HasEventsForEveryBand(eventPool))
+        if (!HasEventsForBand(eventPool, currentBand))
         {
             candidates = DefaultEventPool;
             if (!hasWarnedIncompleteEventPool)
             {
                 Debug.LogWarning(
-                    "Event pool Inspector belum memiliki event berbobot untuk setiap kategori ISPU; memakai konfigurasi default dari script.",
+                    $"Event pool Inspector belum memiliki event berbobot untuk kategori {currentBand}; memakai event default kategori tersebut.",
                     this);
                 hasWarnedIncompleteEventPool = true;
             }
@@ -436,22 +452,15 @@ public class EnvironmentalEventManager : MonoBehaviour
         if (ispu <= ISPUManager.GoodMaxISPU) return EnvironmentalEventBand.Good;
         if (ispu <= ISPUManager.ModerateMaxISPU) return EnvironmentalEventBand.Moderate;
         if (ispu <= ISPUManager.UnhealthyMaxISPU) return EnvironmentalEventBand.Unhealthy;
-        return EnvironmentalEventBand.VeryUnhealthy; 
+        if (ispu <= ISPUManager.VeryUnhealthyMaxISPU) return EnvironmentalEventBand.VeryUnhealthy;
+        return EnvironmentalEventBand.Hazardous;
     }
 
-    private static bool HasEventsForEveryBand(List<EnvironmentalEventData> events)
+    private static bool HasEventsForBand(List<EnvironmentalEventData> events, EnvironmentalEventBand band)
     {
         if (events == null) return false;
 
-        foreach (EnvironmentalEventBand band in Enum.GetValues(typeof(EnvironmentalEventBand)))
-        {
-            if (!events.Exists(eventData =>
-                eventData != null && eventData.band == band && eventData.weight > 0))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return events.Exists(eventData =>
+            eventData != null && eventData.band == band && eventData.weight > 0);
     }
 }

@@ -14,9 +14,11 @@ public class ISPUManager : MonoBehaviour
 
     public static ISPUManager Instance { get; private set; }
 
-    [Header("Nilai ISPU (0-500)")]
+    [Header("Nilai ISPU Global")]
     [SerializeField, Range(0f, 500f)] private float currentISPU = 50f;
     public float CurrentISPU => currentISPU;
+    [SerializeField, Range(1f, 500f)] private float maxEnvironmentISPU = 500f;
+    public float MaxEnvironmentISPU => maxEnvironmentISPU;
 
     /// <summary>Event global: dipanggil tiap kali ISPU berubah. (newISPU, statusText)</summary>
     public static event Action<float, string> OnISPUChanged;
@@ -30,6 +32,9 @@ public class ISPUManager : MonoBehaviour
             return;
         }
         Instance = this;
+
+        maxEnvironmentISPU = Mathf.Clamp(maxEnvironmentISPU, 1f, 500f);
+        currentISPU = Mathf.Clamp(currentISPU, 0f, maxEnvironmentISPU);
     }
 
     private void Start()
@@ -40,7 +45,7 @@ public class ISPUManager : MonoBehaviour
     /// <summary>Set nilai ISPU langsung (misal dipicu event gameplay lain) dan siarkan perubahannya.</summary>
     public void SetISPU(float value)
     {
-        currentISPU = Mathf.Clamp(value, 0, 500);
+        currentISPU = Mathf.Clamp(value, 0f, maxEnvironmentISPU);
         Broadcast();
     }
 
@@ -71,22 +76,9 @@ public class ISPUManager : MonoBehaviour
         return "Berbahaya";
     }
 
-    /// <summary>
-    /// Multiplier kecepatan tumbuh berdasarkan ISPU saat ini & sensitivitas tanaman.
-    /// Dipakai GridTile dalam rumus Growth Speed.
-    /// </summary>
-    public float GetGrowthMultiplier(float ispuSensitivity)
+    public float GetEffectiveISPU(float sensitivity)
     {
-        float penalty = currentISPU switch
-        {
-            <= GoodMaxISPU => 1.0f,
-            <= ModerateMaxISPU => 0.85f,
-            <= UnhealthyMaxISPU => 0.55f,
-            <= VeryUnhealthyMaxISPU => 0.25f,
-            _ => 0.1f
-        };
-        // Interpolasi: sensitivitas 0 = tidak kena penalti sama sekali, 1 = kena penalti penuh
-        return Mathf.Clamp(Mathf.Lerp(1f, penalty, ispuSensitivity), 0.05f, 1f);
+        return currentISPU * Mathf.Max(0f, sensitivity);
     }
 
     /// <summary>True jika kualitas udara buruk (ISPU > 200), dipakai untuk efek visual polusi.</summary>

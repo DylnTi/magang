@@ -22,17 +22,18 @@ MonoBehaviour:
   toolSellPrice: 0
   fertilizerBuyPrice: 0
   fertilizerSellPrice: 0
-  growthDuration: 20
+  stageDurationsHours: 010000000200000002000000
   ispuSensitivity: 0.069
-  ispuReductionWhenWatered: 1
-  ispuIncreaseWhenNotWatered: 3
-  wateredSoilDurationHours: 1
-  unwateredTimeLimit: 1
-  unwateredTimeUnit: 1
-  maxWaterings: 3
+  ispuTolerance: 300
+  ispuReductionPerWater: 4
+  ispuIncreasePerDryDay: 0.1
+  ispuReductionPerHarvest: 0
+  soilWetDurationHours: 3
+  maxDryHours: 10
   spriteStage1: {fileID: -7045618863827995847, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage2: {fileID: 2375029432974880439, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   spriteStage3: {fileID: 2375029432974880439, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  spriteMature: {fileID: 0}
   spriteHarvest: {fileID: -5873932905384006519, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
   deadSprite: {fileID: 934778528523144599, guid: c89edd1eec6793444b758451155dd467, type: 3}
   seedInventoryIcon: {fileID: -2667050503290065436, guid: 17245e9ec58123b4d956537c793a15f9, type: 3}

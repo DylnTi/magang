@@ -30,26 +30,19 @@ public class PakaiButtonUI : MonoBehaviour
 
     private void Awake()
     {
+        if (pakaiButtonObject == gameObject
+            || (pakaiButtonObject == null && ambilButtonObject == gameObject))
+        {
+            enabled = false;
+            return;
+        }
+
         if (activeController != null && activeController != this)
         {
             enabled = false;
             return;
         }
         activeController = this;
-
-        if (pakaiButtonObject == gameObject)
-        {
-            enabled = false;
-            return;
-        }
-
-        // Tombol Ambil punya controller sendiri di scene, tetapi visibilitasnya
-        // harus dikendalikan oleh controller TopBar yang selalu aktif.
-        if (pakaiButtonObject == null && ambilButtonObject == gameObject)
-        {
-            enabled = false;
-            return;
-        }
 
         if (pakaiButtonObject == null || pakaiButtonObject.name != "Pakai")
             pakaiButtonObject = FindButtonByName("Pakai");

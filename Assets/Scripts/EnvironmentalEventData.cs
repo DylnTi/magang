@@ -6,7 +6,8 @@ public enum EnvironmentalEventBand
     Good,
     Moderate,
     Unhealthy,
-    VeryUnhealthy
+    VeryUnhealthy,
+    Hazardous
 }
 
 [Serializable]

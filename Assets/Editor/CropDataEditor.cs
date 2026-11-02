@@ -42,25 +42,36 @@ public class CropDataEditor : Editor
 
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Pertumbuhan", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("growthDuration"), new GUIContent("Growth Duration (Detik)"));
+            DrawStageDurations();
+
+            EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("Ketahanan Air", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("soilWetDurationHours"), new GUIContent("Wet Soil Duration (Jam Game)"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxDryHours"), new GUIContent("Max Dry Hours (Jam Game)"));
+            EditorGUILayout.HelpBox(
+                "Tanah mengering setelah Wet Soil Duration. Max Dry Hours mulai dihitung setelah tanah kering; siram lagi sebelum batas itu untuk mencegah tanaman layu.",
+                MessageType.Info);
+
+            EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("Dampak ISPU", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuSensitivity"), new GUIContent("ISPU Sensitivity"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuTolerance"), new GUIContent("ISPU Tolerance"));
+            EditorGUILayout.HelpBox(
+                $"ISPU efektif = ISPU global x sensitivity. Contoh: 100 x {crop.ispuSensitivity:0.###} = {100f * crop.ispuSensitivity:0.###}. Tanaman mati jika nilai efektif melewati tolerance.",
+                MessageType.Info);
 
             EditorGUILayout.Space(8);
-            EditorGUILayout.LabelField("Perubahan ISPU", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuReductionWhenWatered"), new GUIContent("Saat Disiram"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuIncreaseWhenNotWatered"), new GUIContent("Naik Jika Tidak Disiram"));
-
-            EditorGUILayout.Space(8);
-            EditorGUILayout.LabelField("Ketahanan Tanpa Air", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("unwateredTimeLimit"), new GUIContent("Batas Waktu"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("unwateredTimeUnit"), new GUIContent("Satuan Waktu"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxWaterings"), new GUIContent("Maks. Siram (kali)"));
+            EditorGUILayout.LabelField("Kontribusi ISPU Harian", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuReductionPerWater"), new GUIContent("ISPU Reduction When Watered"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuIncreasePerDryDay"), new GUIContent("ISPU Increase Per Dry Day"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("ispuReductionPerHarvest"), new GUIContent("ISPU Reduction Per Harvest"));
 
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("Sprite per Stage (di atas tanah)", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteStage1"), new GUIContent("Sprite Stage 1"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteStage2"), new GUIContent("Sprite Stage 2"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteStage3"), new GUIContent("Sprite Stage 3"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteMature"), new GUIContent("Sprite Mature (Opsional)"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("spriteHarvest"), new GUIContent("Sprite Harvest"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("deadSprite"), new GUIContent("Sprite Tanaman Mati"));
 
@@ -71,5 +82,25 @@ public class CropDataEditor : Editor
         }
 
         serializedObject.ApplyModifiedProperties();
+    }
+
+    private void DrawStageDurations()
+    {
+        SerializedProperty durations = serializedObject.FindProperty("stageDurationsHours");
+        EditorGUILayout.PropertyField(durations, new GUIContent("Durasi Transisi (Jam Game)"), false);
+        if (!durations.isExpanded)
+            return;
+
+        EditorGUI.indentLevel++;
+        durations.arraySize = Mathf.Max(1, EditorGUILayout.IntField("Jumlah Transisi", durations.arraySize));
+        for (int i = 0; i < durations.arraySize; i++)
+        {
+            string fromStage = i == 0 ? "Seed" : $"Stage {i}";
+            string toStage = i == durations.arraySize - 1 ? "Harvest" : $"Stage {i + 1}";
+            EditorGUILayout.PropertyField(
+                durations.GetArrayElementAtIndex(i),
+                new GUIContent($"{fromStage} -> {toStage}"));
+        }
+        EditorGUI.indentLevel--;
     }
 }

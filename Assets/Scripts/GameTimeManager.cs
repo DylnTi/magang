@@ -7,6 +7,7 @@ public class GameTimeManager : MonoBehaviour
     public static GameTimeManager Instance { get; private set; }
     public static event Action<int, int, int> OnTimeChanged;
     public static event Action<int> OnDayChanged;
+    public static event Action<int> OnGameTick;
 
     [Header("Waktu Awal")]
     [SerializeField, Min(1)] private int startingDay = 1;
@@ -39,8 +40,6 @@ public class GameTimeManager : MonoBehaviour
 
         Instance = this;
         CurrentDay = Mathf.Max(1, startingDay);
-        if (SaveManager.TryGetSavedDay(out int savedDay))
-            CurrentDay = savedDay;
         minuteOfDay = startingHour * 60 + startingMinute;
     }
 
@@ -57,6 +56,7 @@ public class GameTimeManager : MonoBehaviour
         while (timeAccumulator >= secondsPerInterval)
         {
             timeAccumulator -= secondsPerInterval;
+            OnGameTick?.Invoke(GameMinutesPerTick);
             AdvanceMinutes(GameMinutesPerTick);
         }
     }

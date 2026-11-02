@@ -67,8 +67,6 @@ public class GridManager : MonoBehaviour
             }
         }
 
-        SaveManager.ApplySavedTiles(FindObjectsByType<GridTile>(FindObjectsSortMode.None));
-
         Debug.Log($"[GridManager] Selesai spawn petak. Total posisi tile terdeteksi di area bounds: " +
                   $"{(bounds.xMax - bounds.xMin) * (bounds.yMax - bounds.yMin)}");
     }
