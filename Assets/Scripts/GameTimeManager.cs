@@ -39,8 +39,17 @@ public class GameTimeManager : MonoBehaviour
         }
 
         Instance = this;
-        CurrentDay = Mathf.Max(1, startingDay);
-        minuteOfDay = startingHour * 60 + startingMinute;
+        GameSaveSystem.LoadIfPresent();
+        if (GameSaveSystem.HasLoadedSave)
+        {
+            CurrentDay = Mathf.Max(1, GameSaveSystem.Data.day);
+            minuteOfDay = Mathf.Clamp(GameSaveSystem.Data.minuteOfDay, 0, 24 * 60 - 1);
+        }
+        else
+        {
+            CurrentDay = Mathf.Max(1, startingDay);
+            minuteOfDay = startingHour * 60 + startingMinute;
+        }
     }
 
     private void Start()
@@ -50,6 +59,7 @@ public class GameTimeManager : MonoBehaviour
 
     private void Update()
     {
+        GameSaveSystem.TickAutosave(Time.unscaledDeltaTime);
         timeAccumulator += Time.deltaTime;
         float secondsPerInterval = Mathf.Max(0.01f, realSecondsPerTick);
 
@@ -59,6 +69,16 @@ public class GameTimeManager : MonoBehaviour
             OnGameTick?.Invoke(GameMinutesPerTick);
             AdvanceMinutes(GameMinutesPerTick);
         }
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        GameSaveSystem.SaveOnApplicationPause(paused);
+    }
+
+    private void OnApplicationQuit()
+    {
+        GameSaveSystem.SaveOnApplicationQuit();
     }
 
     private void AdvanceMinutes(int minutes)

@@ -96,6 +96,10 @@ public class GridTile : MonoBehaviour
             originalSoilColor = soilRenderer.color;
             originalSoilSprite = soilRenderer.sprite;
         }
+
+        GameSaveSystem.LoadIfPresent();
+        if (GameSaveSystem.TryGetTileData(transform.position, out GridTileSaveData savedData))
+            RestoreSaveData(savedData);
     }
 
     private void OnEnable()
@@ -184,6 +188,82 @@ public class GridTile : MonoBehaviour
     public static void NotifyPlantPopulationChanged()
     {
         OnPlantPopulationChanged?.Invoke();
+    }
+
+    internal static List<GridTile> GetTilesForSave()
+    {
+        return new List<GridTile>(ActiveTiles);
+    }
+
+    internal GridTileSaveData CaptureSaveData()
+    {
+        GridTileSaveData data = new GridTileSaveData
+        {
+            x = transform.position.x,
+            y = transform.position.y,
+            z = transform.position.z,
+            isTilled = soilData.isTilled,
+            wateredToday = soilData.wateredToday,
+            wetMinutesRemaining = soilData.wetMinutesRemaining,
+            hasCrop = cropInstance != null
+        };
+
+        if (cropInstance != null)
+        {
+            data.cropId = GameSaveSystem.GetCropId(cropInstance.data);
+            data.currentStage = cropInstance.currentStage;
+            data.stageProgressMinutes = cropInstance.stageProgressMinutes;
+            data.currentDryMinutes = cropInstance.currentDryMinutes;
+            data.cropWateredToday = cropInstance.wateredToday;
+            data.isDead = cropInstance.isDead;
+            data.hasCompost = cropInstance.hasCompost;
+            data.appliedFertilizerLevel = cropInstance.appliedFertilizerLevel;
+            data.fertilizerGrowthMultiplier = cropInstance.fertilizerGrowthMultiplier;
+        }
+
+        return data;
+    }
+
+    private void RestoreSaveData(GridTileSaveData data)
+    {
+        soilData = new SoilData
+        {
+            isTilled = data.isTilled,
+            wateredToday = data.wateredToday,
+            wetMinutesRemaining = Mathf.Max(0f, data.wetMinutesRemaining)
+        };
+
+        cropInstance = null;
+        if (data.hasCrop)
+        {
+            CropData savedCrop = GameSaveSystem.FindCrop(data.cropId);
+            if (savedCrop == null)
+            {
+                Debug.LogError($"[GridTile] CropData save tidak ditemukan untuk petak {name}: {data.cropId}.");
+            }
+            else
+            {
+                cropInstance = new CropInstance
+                {
+                    data = savedCrop,
+                    currentStage = Mathf.Clamp(data.currentStage, 0, savedCrop.HarvestStage),
+                    stageProgressMinutes = Mathf.Max(0f, data.stageProgressMinutes),
+                    currentDryMinutes = Mathf.Max(0f, data.currentDryMinutes),
+                    wateredToday = data.cropWateredToday,
+                    isDead = data.isDead,
+                    hasCompost = data.hasCompost,
+                    appliedFertilizerLevel = data.appliedFertilizerLevel,
+                    fertilizerGrowthMultiplier = Mathf.Max(1f, data.fertilizerGrowthMultiplier)
+                };
+            }
+        }
+
+        if (cropInstance != null)
+            UpdateCropSprite();
+        else if (cropRenderer != null)
+            cropRenderer.sprite = null;
+
+        RefreshSoilVisual();
     }
 
     public static GridTile FindNearestHarvestable(Vector2 position)

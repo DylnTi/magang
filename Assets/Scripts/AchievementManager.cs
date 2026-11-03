@@ -52,9 +52,6 @@ public class AchievementManager : MonoBehaviour
         }
 
         Instance = this;
-        ClearAchievementProgressData();
-        PlayerPrefs.Save();
-
         harvestCount = PlayerPrefs.GetInt(HarvestCountKey, 0);
         plantedCount = PlayerPrefs.GetInt(PlantedCountKey, 0);
         previousISPU = ISPUManager.Instance != null ? ISPUManager.Instance.CurrentISPU : float.NaN;
@@ -207,12 +204,20 @@ public class AchievementManager : MonoBehaviour
     [ContextMenu("Reset Achievement Progress")]
     public void ResetAchievementProgress()
     {
+        ResetSavedProgress();
+    }
+
+    public static void ResetSavedProgress()
+    {
         ClearAchievementProgressData();
         PlayerPrefs.Save();
-        harvestCount = 0;
-        plantedCount = 0;
-        RefreshAchievementProgressSliders();
-        RefreshAchievementPanel();
+        if (Instance == null)
+            return;
+
+        Instance.harvestCount = 0;
+        Instance.plantedCount = 0;
+        Instance.RefreshAchievementProgressSliders();
+        Instance.RefreshAchievementPanel();
     }
 
     private static void ClearAchievementProgressData()

@@ -13,6 +13,25 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
+        GameSaveSystem.LoadIfPresent();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(gameplaySceneName);
+    }
+
+    public void LoadGame()
+    {
+        PlayGame();
+    }
+
+    public void StartNewGame()
+    {
+        if (string.IsNullOrWhiteSpace(gameplaySceneName))
+        {
+            Debug.LogError("[MainMenu] Gameplay Scene Name belum diisi.", this);
+            return;
+        }
+
+        GameSaveSystem.StartNewGame();
         Time.timeScale = 1f;
         SceneManager.LoadScene(gameplaySceneName);
     }
