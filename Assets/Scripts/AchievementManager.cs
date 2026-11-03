@@ -12,11 +12,11 @@ public class AchievementManager : MonoBehaviour
     };
     private static readonly string[] AchievementTitles =
     {
-        "Pemula Hijau", "100 Hasil Panen Semua", "Warga Produktif", "Desa Sehat", "Pahlawan Wanasari"
+        "Pemula Hijau", "Hasil Panen Semua", "Warga Produktif", "Desa Sehat", "Pahlawan Wanasari"
     };
     [SerializeField, TextArea] private string[] achievementRequirements =
     {
-        "Tanam 50 tanaman (semua jenis)", "Panen 100 hasil (semua jenis)", "Panen 500 hasil (semua jenis)",
+        "Tanam 50 tanaman (semua jenis)", "Panen hasil (semua jenis)", "Panen 500 hasil (semua jenis)",
         "Turunkan ISPU ke bawah 80", "Turunkan ISPU ke bawah 100"
     };
 
@@ -78,7 +78,7 @@ public class AchievementManager : MonoBehaviour
             achievementRequirements = new[]
             {
                 "Tanam 50 tanaman (semua jenis)",
-                "Panen 100 hasil (semua jenis)",
+                "Panen hasil (semua jenis)",
                 "Panen 500 hasil (semua jenis)",
                 "Turunkan ISPU ke bawah 80",
                 "Turunkan ISPU ke bawah 100"
