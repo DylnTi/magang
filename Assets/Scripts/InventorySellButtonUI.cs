@@ -11,6 +11,7 @@ public class InventorySellButtonUI : MonoBehaviour
     [SerializeField] private TMP_Text totalPriceText;
     [SerializeField] private CanvasGroup sellPanelGroup;
     [SerializeField, Min(0.1f)] private float messageDuration = 2f;
+    [SerializeField] private KeyCode sellShortcut = KeyCode.Y;
 
     private Coroutine clearMessageRoutine;
 
@@ -58,6 +59,15 @@ public class InventorySellButtonUI : MonoBehaviour
             StopCoroutine(clearMessageRoutine);
             clearMessageRoutine = null;
         }
+    }
+
+    private void Update()
+    {
+        if (!InventoryPanelUI.IsMainInventoryOpen || (amountInput != null && amountInput.isFocused))
+            return;
+
+        if (Input.GetKeyDown(sellShortcut))
+            SellSelectedItem();
     }
 
     private void SellSelectedItem()

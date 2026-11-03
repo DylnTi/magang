@@ -20,6 +20,18 @@ public class Player : MonoBehaviour
     [Tooltip("Tombol untuk bergerak mundur (default: S)")]
     [SerializeField] private KeyCode backwardKey = KeyCode.S;
 
+    [Header("Lari")]
+    [SerializeField, Min(1f)] private float sprintMultiplier = 1.6f;
+
+    [Header("Cahaya di Sekitar Player")]
+    [SerializeField] private Color nightLightColor = new Color(1f, 0.82f, 0.58f, 1f);
+    [SerializeField, Min(0f)] private float nightLightIntensity = 1.2f;
+    [SerializeField, Min(0f)] private float nightLightInnerRadius = 0.8f;
+    [SerializeField, Min(0.1f)] private float nightLightOuterRadius = 4f;
+    [SerializeField, Range(0, 23)] private int nightLightStartsAt = 20;
+    [SerializeField, Range(0, 23)] private int nightLightEndsAt = 5;
+    [SerializeField, Min(0f)] private float globalDarknessThreshold = 0.45f;
+
     [Header("Referensi Visual (opsional)")]
     [Tooltip("SpriteRenderer pemain; arah kiri/kanan berasal dari clip animasi")]
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -58,6 +70,18 @@ public class Player : MonoBehaviour
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
         if (animator == null) animator = GetComponent<Animator>();
 
+        PlayerCircleLight circleLight = GetComponent<PlayerCircleLight>();
+        if (circleLight == null)
+            circleLight = gameObject.AddComponent<PlayerCircleLight>();
+        circleLight.Configure(
+            nightLightColor,
+            nightLightIntensity,
+            nightLightInnerRadius,
+            nightLightOuterRadius,
+            nightLightStartsAt,
+            nightLightEndsAt,
+            globalDarknessThreshold);
+
         Animation legacyAnimation = GetComponent<Animation>();
         if (legacyAnimation != null)
         {
@@ -84,7 +108,8 @@ public class Player : MonoBehaviour
     private void FixedUpdate()
     {
         // Gerakkan lewat Rigidbody2D (bukan transform.Translate) supaya collision tetap akurat
-        rb.MovePosition(rb.position + moveInput * moveSpeed * Time.fixedDeltaTime);
+        float speed = Input.GetKey(KeyCode.RightShift) ? moveSpeed * Mathf.Max(1f, sprintMultiplier) : moveSpeed;
+        rb.MovePosition(rb.position + moveInput * speed * Time.fixedDeltaTime);
     }
 
     private void ReadInput()

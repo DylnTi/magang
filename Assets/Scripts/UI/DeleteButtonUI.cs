@@ -1,3 +1,4 @@
+using UnityEngine.EventSystems;
 using UnityEngine;
 
 /// <summary>
@@ -7,6 +8,9 @@ using UnityEngine;
 /// </summary>
 public class DeleteButtonUI : MonoBehaviour
 {
+    [SerializeField] private KeyCode deleteShortcut = KeyCode.Delete;
+    [SerializeField] private KeyCode alternateDeleteShortcut = KeyCode.Backspace;
+
     private CanvasGroup canvasGroup;
 
     private void Awake()
@@ -23,6 +27,13 @@ public class DeleteButtonUI : MonoBehaviour
 
     private void Update()
     {
+        if (InventoryPanelUI.IsMainInventoryOpen
+            && !IsTypingIntoInputField()
+            && (Input.GetKeyDown(deleteShortcut) || Input.GetKeyDown(alternateDeleteShortcut)))
+        {
+            DeleteHoveredItem();
+        }
+
         if (canvasGroup == null) return;
 
         InventoryItem target = InventoryItem.Selected != null
@@ -42,13 +53,38 @@ public class DeleteButtonUI : MonoBehaviour
             ? InventoryItem.Selected
             : InventoryItem.Hovered;
 
-        if (target != null && !target.IsTool)
+        DeleteItem(target);
+    }
+
+    public void DeleteItem(InventoryItem item)
+    {
+        if (item != null && !item.IsTool)
         {
-            target.Delete();
+            item.Delete();
+            return;
         }
-        else
+
+        Debug.Log("Pilih atau arahkan item yang mau dihapus. Alat tidak bisa dihapus.");
+    }
+
+    public void DeleteStack(InventoryItem item)
+    {
+        if (item != null && !item.IsTool)
         {
-            Debug.Log("Arahkan mouse ke item yang mau dihapus dulu, baru klik tombol ini.");
+            item.DeleteStack();
+            return;
         }
+
+        Debug.Log("Alat tidak bisa dihapus.");
+    }
+
+    private static bool IsTypingIntoInputField()
+    {
+        GameObject selectedObject = EventSystem.current != null
+            ? EventSystem.current.currentSelectedGameObject
+            : null;
+        return selectedObject != null
+            && (selectedObject.GetComponent<TMPro.TMP_InputField>() != null
+                || selectedObject.GetComponent<UnityEngine.UI.InputField>() != null);
     }
 }

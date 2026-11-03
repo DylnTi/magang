@@ -85,9 +85,9 @@ public class CompostBin : MonoBehaviour
 
     // Data 3 Resep Tetap (Kualitas 1, 2, 3)
     private readonly string[] recipeNames = { "Pupuk Kualitas 1", "Pupuk Kualitas 2", "Pupuk Kualitas 3" };
-    private readonly int[] requiredAmounts = { 2, 4, 6 };
-    private readonly float[] craftDurations = { 10f, 15f, 20f };
-    private readonly float[] growthMultipliers = { 1.25f, 1.50f, 1.75f };
+    private readonly int[] requiredAmounts = { 1, 2, 3 };// Jumlah bahan per batch untuk tiap kualitas pupuk
+    private readonly float[] craftDurations = { 10f, 15f, 20f };// Durasi pembuatan tiap batch dalam detik (quality 1, 2, 3)
+    private readonly float[] growthMultipliers = { 1.25f, 1.50f, 1.75f };// Pengali pertumbuhan tanaman saat memakai pupuk kualitas 1, 2, 3
 
     // State saat runtime
     private int selectedIndex = 0;
@@ -100,6 +100,7 @@ public class CompostBin : MonoBehaviour
     private Coroutine messageRoutine;
 
     public bool IsCrafting => craftingIndex >= 0;
+    public bool IsOpen => compostPanel != null && compostPanel.activeSelf;
     public int ReadyOutputCount => readyCount;
     public int CraftAmount => craftAmount;
     public Item ItemBahan => itemBahan;
@@ -608,7 +609,7 @@ public class CompostBin : MonoBehaviour
         }
 
         if (ingredientText != null)
-            ingredientText.text = $"{need} (punya {have})";
+            ingredientText.text = $"Butuh :{need} pupuk Tersedia :({have})";
 
         // 4. Tombol Buat & Ambil
         if (makeButton != null)

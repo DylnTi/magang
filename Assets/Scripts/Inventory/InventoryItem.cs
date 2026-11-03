@@ -339,10 +339,24 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         && (item.toolType.IsTool()
             || (item.linkedToolCropData != null && item.linkedToolCropData.toolType.IsTool()));
 
+    public bool IsToolsCategoryItem => IsTool
+        || (item != null && item.linkedFertilizerCropData != null
+            && item.linkedFertilizerCropData.IsFertilizerProduct);
+
     /// <summary>
     /// Dipanggil DeleteButtonUI.cs. Kurangi 1 dari stack, hapus GameObject kalau habis.
     /// </summary>
     public void Delete()
+    {
+        DeleteAmount(1);
+    }
+
+    public void DeleteStack()
+    {
+        DeleteAmount(count);
+    }
+
+    private void DeleteAmount(int amount)
     {
         if (IsTool)
         {
@@ -350,8 +364,15 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             return;
         }
 
-        count--;
-        if (Hovered == this) Hovered = null;
+        count = Mathf.Max(0, count - Mathf.Max(0, amount));
+        if (count > 0)
+        {
+            RefreshCount();
+            return;
+        }
+
+        if (Hovered == this)
+            Hovered = null;
         if (Selected == this)
         {
             Selected = null;
@@ -380,11 +401,23 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        InventorySlot targetSlot = eventData.pointerEnter != null
-            ? eventData.pointerEnter.GetComponentInParent<InventorySlot>()
+        DeleteButtonUI trashTarget = eventData.pointerEnter != null
+            ? eventData.pointerEnter.GetComponentInParent<DeleteButtonUI>()
             : null;
 
         canvasGroup.blocksRaycasts = true;
+
+        if (trashTarget != null)
+        {
+            transform.SetParent(parentAfterDrag, false);
+            ResetAfterDrag();
+            trashTarget.DeleteStack(this);
+            return;
+        }
+
+        InventorySlot targetSlot = eventData.pointerEnter != null
+            ? eventData.pointerEnter.GetComponentInParent<InventorySlot>()
+            : null;
 
         InventorySlot sourceSlot = parentAfterDrag != null
             ? parentAfterDrag.GetComponent<InventorySlot>()

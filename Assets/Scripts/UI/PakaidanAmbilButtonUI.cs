@@ -196,7 +196,7 @@ public class PakaiButtonUI : MonoBehaviour
         bool hasSelectedSeed = GridTile.SelectedCropToPlant != null
             || (selectedItem != null && selectedItem.item != null && selectedItem.item.linkedCropData != null);
         bool hasSelectedTool = GridTile.SelectedTool != ToolType.None
-            || (selectedItem != null && selectedItem.IsTool);
+            || (selectedItem != null && selectedItem.IsToolsCategoryItem);
         WorldItem nearestPickup = WorldItem.FindNearestPickup();
         GridTile nearbyHarvestable = Player.Instance != null
             ? GridTile.FindNearestHarvestable(Player.Instance.transform.position)

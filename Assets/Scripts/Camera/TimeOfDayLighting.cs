@@ -29,6 +29,7 @@ public class TimeOfDayLighting : MonoBehaviour
     [SerializeField, Min(0f)] private float midnightIntensity = 0.15f;
 
     private Light2D globalLight;
+    public float CurrentIntensity => globalLight != null ? globalLight.intensity : 1f;
 
     private void Awake()
     {
