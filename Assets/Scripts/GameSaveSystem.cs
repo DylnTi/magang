@@ -179,12 +179,11 @@ public static class GameSaveSystem
         }
     }
 
-    public static void StartNewGame()
+    public static bool StartNewGame()
     {
         if (!initialized)
             LoadIfPresent();
-        saveData = null;
-        newGamePending = true;
+
         try
         {
             if (File.Exists(SavePath))
@@ -193,19 +192,25 @@ public static class GameSaveSystem
         catch (IOException exception)
         {
             Debug.LogError($"[GameSave] Gagal menghapus save lama: {exception.Message}");
+            return false;
         }
         catch (UnauthorizedAccessException exception)
         {
             Debug.LogError($"[GameSave] Tidak memiliki izin untuk menghapus save lama: {exception.Message}");
+            return false;
         }
 
+        saveData = null;
+        initialized = true;
+        newGamePending = true;
+        autosaveTimer = 0f;
         AchievementManager.ResetSavedProgress();
+        return true;
     }
 
     public static bool HasSaveFile()
     {
-        LoadIfPresent();
-        return HasLoadedSave || File.Exists(SavePath);
+        return LoadSavedGame();
     }
 
     public static bool LoadSavedGame()

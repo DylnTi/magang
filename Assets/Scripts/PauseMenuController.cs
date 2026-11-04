@@ -4,12 +4,22 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenuController : MonoBehaviour
 {
+    private static PauseMenuController inputOwner;
+    private static bool isPaused;
+
     [Header("Pause Menu")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private string menuSceneName = "MainMenu";
+    [SerializeField] private string newGameSceneName = "IntroDialog";
     [SerializeField] private bool pauseOnEscape = true;
 
-    public bool IsPaused { get; private set; }
+    public bool IsPaused => isPaused;
+
+    private void Awake()
+    {
+        if (inputOwner == null)
+            inputOwner = this;
+    }
 
     private void Start()
     {
@@ -17,26 +27,36 @@ public class PauseMenuController : MonoBehaviour
             pausePanel.SetActive(false);
 
         Time.timeScale = 1f;
+        isPaused = false;
     }
 
     private void Update()
     {
-        bool compostIsOpen = CompostBin.Instance != null && CompostBin.Instance.IsOpen;
-        if (pauseOnEscape && !compostIsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            TogglePause();
+        if (inputOwner != this || !pauseOnEscape || Keyboard.current == null
+            || !Keyboard.current.escapeKey.wasPressedThisFrame)
+            return;
+
+        TogglePause();
     }
 
     public void Pause()
     {
-        IsPaused = true;
+        isPaused = true;
         Time.timeScale = 0f;
+    }
+
+    public void OpenPauseMenu()
+    {
+        Pause();
         if (pausePanel != null)
             pausePanel.SetActive(true);
+        else
+            Debug.LogError("[PauseMenu] Pause Panel belum dihubungkan.", this);
     }
 
     public void Resume()
     {
-        IsPaused = false;
+        isPaused = false;
         Time.timeScale = 1f;
         if (pausePanel != null)
             pausePanel.SetActive(false);
@@ -54,8 +74,9 @@ public class PauseMenuController : MonoBehaviour
     {
         if (!GameSaveSystem.SaveGame())
             Debug.LogWarning("[PauseMenu] Save belum dilakukan sebelum kembali ke menu.", this);
+
         Time.timeScale = 1f;
-        IsPaused = false;
+        isPaused = false;
 
         if (string.IsNullOrWhiteSpace(menuSceneName))
         {
@@ -85,19 +106,34 @@ public class PauseMenuController : MonoBehaviour
 
     public void RestartFromBeginning()
     {
-        GameSaveSystem.StartNewGame();
-        ReloadCurrentScene();
+        if (string.IsNullOrWhiteSpace(newGameSceneName))
+        {
+            Debug.LogError("[PauseMenu] Nama scene mulai baru belum diisi.", this);
+            return;
+        }
+
+        if (!GameSaveSystem.StartNewGame())
+            return;
+
+        Time.timeScale = 1f;
+        isPaused = false;
+        SceneManager.LoadScene(newGameSceneName);
     }
 
     private void ReloadCurrentScene()
     {
         Time.timeScale = 1f;
-        IsPaused = false;
+        isPaused = false;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void OnDestroy()
     {
-        Time.timeScale = 1f;
+        if (inputOwner == this)
+        {
+            inputOwner = null;
+            isPaused = false;
+            Time.timeScale = 1f;
+        }
     }
 }
