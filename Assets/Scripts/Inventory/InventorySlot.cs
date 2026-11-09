@@ -61,6 +61,10 @@ public class InventorySlot : MonoBehaviour, IDropHandler, IPointerClickHandler
     {
         InventoryItem slotItem = GetComponentInChildren<InventoryItem>();
         if (slotItem == null || slotItem.item == null)
+        {
             InventoryItem.ClearSelection();
+            GridTile.SelectCrop(null);
+            InventoryPanelUI.SelectEmptySlot(transform.GetSiblingIndex());
+        }
     }
 }

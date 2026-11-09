@@ -14,6 +14,8 @@ public sealed class IntroDialogueLine
 
 public class IntroDialogueController : MonoBehaviour
 {
+    public static bool IsGameplayGuideActive { get; private set; }
+
     [Header("Dialog (ubah langsung di script)")]
     private List<IntroDialogueLine> lines = new List<IntroDialogueLine>
     {
@@ -136,6 +138,7 @@ new IntroDialogueLine
     [SerializeField] private Image startButtonImage;
     [SerializeField] private Image introBackground;
     [SerializeField] private Sprite introBackgroundSprite;
+    [SerializeField] private GameObject gameplayGuideDarkBackground;
 
     [Header("Portrait per karakter (opsional)")]
     [SerializeField] private Sprite MainPortrait;
@@ -156,6 +159,9 @@ new IntroDialogueLine
     private void Awake()
     {
         AutoAssignUI();
+        if (gameplayGuideDarkBackground != null)
+            gameplayGuideDarkBackground.SetActive(false);
+
         if (introBackground != null && introBackgroundSprite != null)
             introBackground.sprite = introBackgroundSprite;
 
@@ -203,6 +209,12 @@ new IntroDialogueLine
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= HandleSceneLoaded;
+
+        if (showingGameplayGuide && IsGameplayGuideActive)
+        {
+            IsGameplayGuideActive = false;
+            Time.timeScale = 1f;
+        }
 
         if (nextButton != null)
             nextButton.onClick.RemoveListener(ShowNextLine);
@@ -296,7 +308,8 @@ new IntroDialogueLine
 
         waitingForGameplay = true;
         showingGameplayGuide = true;
-        Time.timeScale = 1f;
+        IsGameplayGuideActive = true;
+        Time.timeScale = 0f;
         SceneManager.LoadScene(gameplaySceneName);
     }
 
@@ -313,12 +326,18 @@ new IntroDialogueLine
     {
         yield return null;
         Time.timeScale = 0f;
+        if (gameplayGuideDarkBackground != null)
+            gameplayGuideDarkBackground.SetActive(true);
         DisplayCurrentLine();
     }
 
     private void FinishGameplayGuide()
     {
+        IsGameplayGuideActive = false;
+        showingGameplayGuide = false;
         Time.timeScale = 1f;
+        if (gameplayGuideDarkBackground != null)
+            gameplayGuideDarkBackground.SetActive(false);
         GameObject canvasObject = dialogueCanvas != null ? dialogueCanvas.gameObject : null;
         GameObject managerRoot = transform.root.gameObject;
         if (canvasObject != null)

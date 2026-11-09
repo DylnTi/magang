@@ -100,6 +100,7 @@ public class WorldItem : MonoBehaviour
             if (harvestCrop != null)
                 InventoryManager.Instance.RegisterHarvestPickup(harvestCrop, amount, harvestQualityMultiplier);
 
+            BGMController.PlayPickup(harvestCrop != null);
             Debug.Log($"Mengambil {amount}x {item.itemName}");
             if (NearbyPickupItem == this) NearbyPickupItem = null;
             Destroy(gameObject);

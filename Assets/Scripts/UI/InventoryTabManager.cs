@@ -60,6 +60,9 @@ public class InventoryTabManager : MonoBehaviour
 
     public void SwitchTab(TabCategory category)
     {
+        if (activeCategory != category)
+            BGMController.PlayInventorySelect();
+
         activeCategory = category;
         UpdateTabHighlights();
         RefreshInventoryUI();

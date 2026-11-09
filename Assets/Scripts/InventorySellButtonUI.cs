@@ -6,10 +6,11 @@ using UnityEngine.UI;
 public class InventorySellButtonUI : MonoBehaviour
 {
     [SerializeField] private Button sellButton;
+    [SerializeField] private GameObject sellDisplay;
+    [SerializeField] private GameObject sellPanelDisplay;
     [SerializeField] private TMP_InputField amountInput;
     [SerializeField] private TMP_Text messageText;
     [SerializeField] private TMP_Text totalPriceText;
-    [SerializeField] private CanvasGroup sellPanelGroup;
     [SerializeField, Min(0.1f)] private float messageDuration = 2f;
     [SerializeField] private KeyCode sellShortcut = KeyCode.Y;
 
@@ -17,27 +18,16 @@ public class InventorySellButtonUI : MonoBehaviour
 
     private void Awake()
     {
-        if (sellButton == null)
-            sellButton = GetComponent<Button>();
-
         if (amountInput != null)
             amountInput.contentType = TMP_InputField.ContentType.IntegerNumber;
-
-        if (sellPanelGroup == null)
-            sellPanelGroup = GetComponent<CanvasGroup>();
-        if (sellPanelGroup == null && transform.parent != null)
-        {
-            sellPanelGroup = transform.parent.GetComponent<CanvasGroup>();
-            if (sellPanelGroup == null)
-                sellPanelGroup = transform.parent.gameObject.AddComponent<CanvasGroup>();
-        }
     }
 
     private void OnEnable()
     {
         InventoryItem.OnSelectionChanged += HandleSelectionChanged;
-        if (sellButton != null)
-            sellButton.onClick.AddListener(SellSelectedItem);
+        InventoryPanelUI.EmptySlotSelectionChanged += HandleEmptySlotSelectionChanged;
+        GridTile.OnSelectedCropChanged += HandleCropSelectionChanged;
+        GridTile.OnSelectedToolChanged += HandleToolSelectionChanged;
         if (amountInput != null)
             amountInput.onValueChanged.AddListener(HandleAmountChanged);
         if (messageText != null)
@@ -49,8 +39,9 @@ public class InventorySellButtonUI : MonoBehaviour
     private void OnDisable()
     {
         InventoryItem.OnSelectionChanged -= HandleSelectionChanged;
-        if (sellButton != null)
-            sellButton.onClick.RemoveListener(SellSelectedItem);
+        InventoryPanelUI.EmptySlotSelectionChanged -= HandleEmptySlotSelectionChanged;
+        GridTile.OnSelectedCropChanged -= HandleCropSelectionChanged;
+        GridTile.OnSelectedToolChanged -= HandleToolSelectionChanged;
         if (amountInput != null)
             amountInput.onValueChanged.RemoveListener(HandleAmountChanged);
 
@@ -70,12 +61,18 @@ public class InventorySellButtonUI : MonoBehaviour
             SellSelectedItem();
     }
 
-    private void SellSelectedItem()
+    public void SellSelectedItem()
     {
         InventoryItem selectedItem = InventoryItem.Selected;
         if (selectedItem == null || selectedItem.item == null)
         {
-            SetMessage("Pilih bibit, hasil panen, atau alat yang ingin dijual.");
+            SetMessage("Pilih hasil panen atau pupuk yang ingin dijual.");
+            return;
+        }
+
+        if (selectedItem.IsTool)
+        {
+            SetMessage("Alat tidak bisa dijual.");
             return;
         }
 
@@ -122,6 +119,20 @@ public class InventorySellButtonUI : MonoBehaviour
                 ? crop.GetSeedName()
                 : crop.GetHarvestName();
         SetMessage($"Menjual {itemName} x{amount}.");
+
+            bool noRemainingStock = isSeed
+                ? InventoryManager.Instance.GetSeedCount(crop) <= 0
+                : isCompost
+                ? InventoryManager.Instance.GetFertilizerCount(crop) <= 0
+                : InventoryManager.Instance.GetHarvestCount(crop) <= 0;
+            if (noRemainingStock || selectedItem.count <= 0)
+            {
+                InventoryItem.ClearSelection();
+                if (sellPanelDisplay != null)
+                sellPanelDisplay.SetActive(false);
+            }
+
+            RefreshPanelVisibility();
         RefreshTotalPrice();
     }
 
@@ -158,6 +169,24 @@ public class InventorySellButtonUI : MonoBehaviour
     }
 
     private void HandleSelectionChanged(InventoryItem item)
+    {
+        RefreshPanelVisibility();
+        RefreshTotalPrice();
+    }
+
+    private void HandleEmptySlotSelectionChanged(int index)
+    {
+        RefreshPanelVisibility();
+        RefreshTotalPrice();
+    }
+
+    private void HandleCropSelectionChanged(CropData crop)
+    {
+        RefreshPanelVisibility();
+        RefreshTotalPrice();
+    }
+
+    private void HandleToolSelectionChanged(ToolType tool)
     {
         RefreshPanelVisibility();
         RefreshTotalPrice();
@@ -200,15 +229,51 @@ public class InventorySellButtonUI : MonoBehaviour
     {
         InventoryItem selectedItem = InventoryItem.Selected;
         bool hasSellableSelection = TryGetSelectedProduct(selectedItem, out _, out _, out _, out _);
-        if (sellPanelGroup != null)
-        {
-            sellPanelGroup.alpha = hasSellableSelection ? 1f : 0f;
-            sellPanelGroup.interactable = hasSellableSelection;
-            sellPanelGroup.blocksRaycasts = hasSellableSelection;
-        }
 
-        if (sellButton != null)
-            sellButton.interactable = hasSellableSelection;
+        SetControlVisible(sellButton, hasSellableSelection);
+        SetDisplayVisible(sellDisplay, hasSellableSelection);
+        SetControlVisible(amountInput, hasSellableSelection);
+        SetControlVisible(messageText, hasSellableSelection);
+        SetControlVisible(totalPriceText, hasSellableSelection);
+    }
+
+    private static void SetControlVisible(Selectable control, bool visible)
+    {
+        if (control == null) return;
+
+        CanvasGroup group = control.GetComponent<CanvasGroup>();
+        if (group == null)
+            group = control.gameObject.AddComponent<CanvasGroup>();
+
+        group.alpha = visible ? 1f : 0f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
+    }
+
+    private static void SetControlVisible(TMP_Text control, bool visible)
+    {
+        if (control == null) return;
+
+        CanvasGroup group = control.GetComponent<CanvasGroup>();
+        if (group == null)
+            group = control.gameObject.AddComponent<CanvasGroup>();
+
+        group.alpha = visible ? 1f : 0f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
+    }
+
+    private static void SetDisplayVisible(GameObject display, bool visible)
+    {
+        if (display == null) return;
+
+        CanvasGroup group = display.GetComponent<CanvasGroup>();
+        if (group == null)
+            group = display.AddComponent<CanvasGroup>();
+
+        group.alpha = visible ? 1f : 0f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
     }
 
     private bool TryGetSelectedProduct(InventoryItem selectedItem, out CropData crop, out bool isSeed, out bool isTool, out bool isCompost)
@@ -230,10 +295,7 @@ public class InventorySellButtonUI : MonoBehaviour
 
         isTool = selectedItem.IsTool;
         if (isTool)
-        {
-            crop = selectedItem.item.linkedToolCropData;
-            return crop != null && crop.toolSellPrice > 0;
-        }
+            return false;
 
         isCompost = selectedItem.item.linkedFertilizerCropData != null
             && selectedItem.item.linkedFertilizerCropData.IsFertilizerProduct

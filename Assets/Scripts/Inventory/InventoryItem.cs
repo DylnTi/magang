@@ -256,6 +256,9 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public void OnPointerClick(PointerEventData eventData)
     {
         if (item == null) return;
+        InventoryPanelUI.ClearEmptySlotSelection();
+        BGMController.PlayInventorySelect();
+
         ToolbarToolSlot toolbarTool = GetComponentInParent<ToolbarToolSlot>();
         if (toolbarTool != null)
         {
@@ -465,6 +468,7 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.SetParent(targetSlot.transform);
         parentAfterDrag = targetSlot.transform;
         ResetAfterDrag();
+        BGMController.PlayItemPlace();
         if (this == Selected)
             SelectForDelete();
     }

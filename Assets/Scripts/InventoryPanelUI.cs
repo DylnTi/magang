@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,6 +17,9 @@ using TMPro;
 /// </summary>
 public class InventoryPanelUI : MonoBehaviour
 {
+    public static int SelectedEmptySlotIndex { get; private set; } = -1;
+    public static event Action<int> EmptySlotSelectionChanged;
+
     public static bool IsMainInventoryOpen
     {
         get
@@ -57,6 +61,7 @@ public class InventoryPanelUI : MonoBehaviour
     [SerializeField] private Color selectedSlotColor = new Color(1f, 0.85f, 0.3f, 1f);
 
     private int selectedIndex = -1;
+    private int selectedEmptyIndex = -1;
 
     private class SlotRefs
     {
@@ -284,8 +289,21 @@ public class InventoryPanelUI : MonoBehaviour
 
     private void OnSlotClicked(int index)
     {
-        if (mode != SlotMode.Seeds) return; // slot Harvest cuma display, tidak ada aksi klik
         SelectSlot(index);
+    }
+
+    public static void SelectEmptySlot(int index)
+    {
+        SelectedEmptySlotIndex = Mathf.Max(0, index);
+        EmptySlotSelectionChanged?.Invoke(SelectedEmptySlotIndex);
+    }
+
+    public static void ClearEmptySlotSelection()
+    {
+        if (SelectedEmptySlotIndex < 0) return;
+
+        SelectedEmptySlotIndex = -1;
+        EmptySlotSelectionChanged?.Invoke(-1);
     }
 
     /// <summary>Pilih slot ke-index sebagai bibit aktif (dipanggil dari klik mouse ATAU tombol angka).</summary>
@@ -294,7 +312,22 @@ public class InventoryPanelUI : MonoBehaviour
         if (index < 0 || index >= slots.Count) return;
 
         CropData crop = slots[index].assignedCrop;
-        if (crop == null) return; // slot kosong, tidak ada yang bisa dipilih
+        if (crop == null)
+        {
+            BGMController.PlayInventorySelect();
+            InventoryItem.ClearSelection();
+            GridTile.SelectCrop(null);
+            selectedEmptyIndex = index;
+            SelectEmptySlot(index);
+            SyncSelectedSlot();
+            return;
+        }
+
+        if (mode != SlotMode.Seeds) return;
+
+        selectedEmptyIndex = -1;
+        ClearEmptySlotSelection();
+        BGMController.PlayInventorySelect();
 
         if (GridTile.SelectedCropToPlant == crop && GridTile.SelectedTool == ToolType.None)
         {
@@ -315,7 +348,19 @@ public class InventoryPanelUI : MonoBehaviour
 
     private void SyncSelectedSlot()
     {
-        selectedIndex = -1;
+        if (GridTile.SelectedTool != ToolType.None
+            || GridTile.SelectedCropToPlant != null
+            || InventoryItem.Selected != null)
+            selectedEmptyIndex = -1;
+
+        if (selectedEmptyIndex >= 0 && selectedEmptyIndex < slots.Count
+            && slots[selectedEmptyIndex].assignedCrop != null)
+        {
+            selectedEmptyIndex = -1;
+            ClearEmptySlotSelection();
+        }
+
+        selectedIndex = selectedEmptyIndex;
         CropData selectedCrop = GridTile.SelectedCropToPlant;
 
         if (mode == SlotMode.Seeds && selectedCrop != null)
@@ -332,7 +377,7 @@ public class InventoryPanelUI : MonoBehaviour
 
         for (int i = 0; i < slots.Count; i++)
         {
-            bool isSelected = mode == SlotMode.Seeds && i == selectedIndex;
+            bool isSelected = i == selectedIndex;
             slots[i].background.color = isSelected ? selectedSlotColor : slotBackgroundColor;
         }
     }

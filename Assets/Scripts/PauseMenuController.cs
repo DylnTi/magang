@@ -26,13 +26,15 @@ public class PauseMenuController : MonoBehaviour
         if (pausePanel != null)
             pausePanel.SetActive(false);
 
-        Time.timeScale = 1f;
+        if (!IntroDialogueController.IsGameplayGuideActive)
+            Time.timeScale = 1f;
         isPaused = false;
     }
 
     private void Update()
     {
-        if (inputOwner != this || !pauseOnEscape || ElderMissionManager.IsNotificationPausing || Keyboard.current == null
+        if (IntroDialogueController.IsGameplayGuideActive
+            || inputOwner != this || !pauseOnEscape || ElderMissionManager.IsNotificationPausing || Keyboard.current == null
             || !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
@@ -47,6 +49,9 @@ public class PauseMenuController : MonoBehaviour
 
     public void OpenPauseMenu()
     {
+        if (IntroDialogueController.IsGameplayGuideActive)
+            return;
+
         Pause();
         if (pausePanel != null)
             pausePanel.SetActive(true);
@@ -56,6 +61,12 @@ public class PauseMenuController : MonoBehaviour
 
     public void Resume()
     {
+        if (IntroDialogueController.IsGameplayGuideActive)
+        {
+            Time.timeScale = 0f;
+            return;
+        }
+
         isPaused = false;
         Time.timeScale = 1f;
         if (pausePanel != null)

@@ -66863,7 +66863,7 @@ MonoBehaviour:
         m_CallState: 2
       - m_Target: {fileID: 102030325}
         m_TargetAssemblyTypeName: PauseMenuController, Assembly-CSharp
-        m_MethodName: Pause
+        m_MethodName: Resume
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -71963,6 +71963,18 @@ MonoBehaviour:
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1678170503}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
         m_CallState: 2
 --- !u!1 &367055481
 GameObject:
@@ -80823,9 +80835,9 @@ RectTransform:
   - {fileID: 636996445}
   m_Father: {fileID: 1285078562}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 65}
   m_SizeDelta: {x: 114, y: 33.19989}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &565135715
@@ -95119,19 +95131,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1017714903}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1017714901}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1020451353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95277,6 +95277,42 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
         m_MethodName: SetActive
         m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 102030325}
+        m_TargetAssemblyTypeName: PauseMenuController, Assembly-CSharp
+        m_MethodName: Resume
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 717577494}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1111568195}
+        m_TargetAssemblyTypeName: InventorySellButtonUI, Assembly-CSharp
+        m_MethodName: SellSelectedItem
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -96259,6 +96295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9200791f133944148b9c1366224d69ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToolbarSeedSlot
+  crop: {fileID: 0}
 --- !u!114 &1058399129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97029,10 +97066,10 @@ RectTransform:
   - {fileID: 1286064589}
   m_Father: {fileID: 1285078562}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0.00092101, y: 18.917793}
-  m_SizeDelta: {x: 113.32, y: 28.5644}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0.0000016679405, y: 49.717804}
+  m_SizeDelta: {x: 113.32, y: 28.564392}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1111568192
 MonoBehaviour:
@@ -97186,6 +97223,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 1111568195}
+        m_TargetAssemblyTypeName: InventorySellButtonUI, Assembly-CSharp
+        m_MethodName: SellSelectedItem
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1111568193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97237,10 +97286,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySellButtonUI
   sellButton: {fileID: 1024799202}
+  sellDisplay: {fileID: 1111568190}
+  sellPanelDisplay: {fileID: 0}
   amountInput: {fileID: 1326538048}
   messageText: {fileID: 1123195888}
   totalPriceText: {fileID: 1006313508}
-  sellPanelGroup: {fileID: 0}
   messageDuration: 2
   sellShortcut: 121
 --- !u!1 &1118766573
@@ -105215,6 +105265,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9200791f133944148b9c1366224d69ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToolbarSeedSlot
+  crop: {fileID: 0}
 --- !u!114 &1242840083 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5315904864830471152, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
@@ -110215,7 +110266,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 367055482}
-  - {fileID: 1285078562}
+  - {fileID: 1294918043}
   m_Father: {fileID: 361161071}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -110697,19 +110748,18 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1285078561}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 565135713}
-  - {fileID: 2001595355}
   - {fileID: 1111568191}
-  m_Father: {fileID: 1253084505}
+  - {fileID: 565135713}
+  m_Father: {fileID: 1294918043}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 314.5, y: 125.79049}
+  m_AnchoredPosition: {x: 0, y: 64.5486}
   m_SizeDelta: {x: 113.32, y: 129.0972}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1286064588
@@ -110873,6 +110923,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ce83185f15b4ab42bbb191b0ffdb360, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
+--- !u!1 &1294918042
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1294918043}
+  m_Layer: 5
+  m_Name: Atas Object
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1294918043
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1294918042}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1285078562}
+  - {fileID: 2001595355}
+  m_Father: {fileID: 1253084505}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 314.5, y: 125.653824}
+  m_SizeDelta: {x: 113.32001, y: 129.0972}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1302581533
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -147549,6 +147636,92 @@ MonoBehaviour:
   m_InstancedGameObject: {fileID: 0}
   m_Flags: 3
   m_ColliderType: 1
+--- !u!1 &1862265792
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1862265794}
+  - component: {fileID: 1862265793}
+  m_Layer: 0
+  m_Name: BGMController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1862265793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862265792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e41247c6b743daf43815c2ebb5be8f61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BGMController
+  sceneTracks: []
+  introClip: {fileID: 0}
+  loopClip: {fileID: 8300000, guid: d08ebcf05a5e3d737a292577fc84fb87, type: 3}
+  uiClickClip: {fileID: 8300000, guid: 5b663a2c87a1a734892bf9d08e5ee7f5, type: 3}
+  uiClickButtons:
+  - {fileID: 211549133}
+  - {fileID: 1614364454}
+  - {fileID: 102030321}
+  - {fileID: 1024799202}
+  - {fileID: 2129488471}
+  - {fileID: 197609607}
+  - {fileID: 565135715}
+  - {fileID: 955610178}
+  - {fileID: 892892071}
+  - {fileID: 2105282405}
+  - {fileID: 1448005901}
+  - {fileID: 52290834}
+  - {fileID: 1365509723}
+  - {fileID: 304021517}
+  - {fileID: 311048653}
+  - {fileID: 49257388}
+  - {fileID: 1039367265}
+  - {fileID: 1890961241}
+  - {fileID: 1111568192}
+  - {fileID: 569047792}
+  - {fileID: 1129376347}
+  - {fileID: 925698479}
+  - {fileID: 593085627}
+  - {fileID: 1666796313}
+  grassFootstepClip: {fileID: 8300000, guid: 5447b79f120b04c419bd4796853aceb1, type: 3}
+  roadFootstepClip: {fileID: 8300000, guid: 48c643698692d3243876f0a0697e5c08, type: 3}
+  wateringClip: {fileID: 8300000, guid: acfaffa1396e2b949bee8ef73abb36b1, type: 3}
+  hoeClip: {fileID: 8300000, guid: 21271cbdad185c24aa82d2446030c0ac, type: 3}
+  plantingClip: {fileID: 8300000, guid: c8be03f39c635704c905132b6db9ac2b, type: 3}
+  inventorySelectClip: {fileID: 8300000, guid: f6977c7e962beb446818a6b128a3a52c, type: 3}
+  inventoryOpenClip: {fileID: 8300000, guid: dc6c5e8f8c44e544aade75ab74beb13e, type: 3}
+  pickupClip: {fileID: 8300000, guid: 055903ef0bd98ae4bb970ca86c2b1237, type: 3}
+  harvestClip: {fileID: 8300000, guid: c22464a46e2d7284787c85cd27b5df31, type: 3}
+  itemPlaceClip: {fileID: 8300000, guid: f6977c7e962beb446818a6b128a3a52c, type: 3}
+  plantGrowthClip: {fileID: 8300000, guid: c22464a46e2d7284787c85cd27b5df31, type: 3}
+  gameplaySfxVolume: 1
+  footstepVolume: 0.45
+--- !u!4 &1862265794
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862265792}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 410.9172, y: 318.90756, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1864975943 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1805087320327620887, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
@@ -147649,6 +147822,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9200791f133944148b9c1366224d69ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToolbarSeedSlot
+  crop: {fileID: 0}
 --- !u!114 &1865045206 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5315904864830471152, guid: 825391909ce3a8e42ad63a9c9b9c0bda, type: 3}
@@ -149874,6 +150048,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9200791f133944148b9c1366224d69ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToolbarSeedSlot
+  crop: {fileID: 0}
 --- !u!114 &1973462696
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150484,12 +150659,12 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1313067407}
-  m_Father: {fileID: 1285078562}
+  m_Father: {fileID: 1294918043}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -16.599945}
-  m_SizeDelta: {x: 0, y: 33.19989}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 16.59993}
+  m_SizeDelta: {x: 114, y: 33.19989}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2001595356
 MonoBehaviour:
@@ -213004,6 +213179,7 @@ MonoBehaviour:
   moveSpeed: 3.5
   backwardKey: 115
   sprintMultiplier: 1.6
+  footstepInterval: 0.4
   nightLightColor: {r: 1, g: 0.82, b: 0.58, a: 1}
   nightLightIntensity: 1.2
   nightLightInnerRadius: 0.8
@@ -214165,3 +214341,4 @@ SceneRoots:
   - {fileID: 849959634}
   - {fileID: 1890129009}
   - {fileID: 2005044929}
+  - {fileID: 1862265794}

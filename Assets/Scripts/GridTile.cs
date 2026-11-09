@@ -381,6 +381,7 @@ public class GridTile : MonoBehaviour
             : 1f;
         float growthMultiplier = fertilizerMultiplier * eventMultiplier;
         stageProgressMinutes += wetMinutesThisTick * growthMultiplier;
+        bool didGrow = false;
 
         while (currentStage < cropData.HarvestStage)
         {
@@ -390,9 +391,13 @@ public class GridTile : MonoBehaviour
 
             stageProgressMinutes -= requiredMinutes;
             currentStage++;
+            didGrow = true;
             Debug.Log($"[GridTile] {cropData.plantName} tumbuh ke stage {currentStage + 1}/{cropData.StageCount}.");
             UpdateCropSprite();
         }
+
+        if (didGrow)
+            BGMController.PlayPlantGrowth();
 
         if (IsFullyGrown)
         {
@@ -517,6 +522,7 @@ public class GridTile : MonoBehaviour
             soilData.wateredToday = false;
         }
         RefreshSoilVisual();
+        BGMController.PlayHoe();
     }
 
     private void PlantCrop()
@@ -547,6 +553,7 @@ public class GridTile : MonoBehaviour
         UpdateCropSprite();
         OnPlantPopulationChanged?.Invoke();
         OnCropPlanted?.Invoke(cropToPlant);
+        BGMController.PlayPlanting();
     }
 
     private void WaterCrop()
@@ -580,6 +587,7 @@ public class GridTile : MonoBehaviour
         }
         RefreshSoilVisual();
         Player.Instance?.PlayWateringAnimation();
+        BGMController.PlayWatering();
     }
 
     private void TryApplyCompost()
@@ -655,6 +663,9 @@ public class GridTile : MonoBehaviour
 
         if (harvestedCrop != null && ISPUManager.Instance != null)
             ISPUManager.Instance.ReduceISPU(harvestedCrop.ispuReductionPerHarvest);
+
+        if (!spawnWorldItem)
+            BGMController.PlayPickup(true);
 
         cropInstance = null;
         isTilled = true;

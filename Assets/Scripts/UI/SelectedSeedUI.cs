@@ -38,6 +38,7 @@ public class SelectedSeedUI : MonoBehaviour
         GridTile.OnSelectedCropChanged += HandleCropChanged;
         GridTile.OnSelectedToolChanged += HandleToolChanged;
         InventoryItem.OnSelectionChanged += HandleInventorySelectionChanged;
+        InventoryPanelUI.EmptySlotSelectionChanged += HandleEmptySlotSelectionChanged;
         RefreshDisplay();
     }
 
@@ -46,16 +47,24 @@ public class SelectedSeedUI : MonoBehaviour
         GridTile.OnSelectedCropChanged -= HandleCropChanged;
         GridTile.OnSelectedToolChanged -= HandleToolChanged;
         InventoryItem.OnSelectionChanged -= HandleInventorySelectionChanged;
+        InventoryPanelUI.EmptySlotSelectionChanged -= HandleEmptySlotSelectionChanged;
     }
 
     private void HandleCropChanged(CropData crop) => RefreshDisplay();
     private void HandleToolChanged(ToolType tool) => RefreshDisplay();
     private void HandleInventorySelectionChanged(InventoryItem item) => RefreshDisplay();
+    private void HandleEmptySlotSelectionChanged(int index) => RefreshDisplay();
 
     /// <summary>Cek CropData dulu, kalau kosong baru cek ToolType, kalau dua-duanya kosong tampilin teks default.</summary>
     private void RefreshDisplay()
     {
         if (seedNameText == null) return;
+
+        if (InventoryPanelUI.SelectedEmptySlotIndex >= 0)
+        {
+            seedNameText.text = "Slot kosong dipilih";
+            return;
+        }
 
         ToolType tool = GridTile.SelectedTool;
         if (tool != ToolType.None)

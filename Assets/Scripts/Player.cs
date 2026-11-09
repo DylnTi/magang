@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 /// <summary>
 /// Kontrol pergerakan karakter pemain (top-down 2D). Pasang di GameObject "Player"
@@ -22,6 +23,9 @@ public class Player : MonoBehaviour
 
     [Header("Lari")]
     [SerializeField, Min(1f)] private float sprintMultiplier = 1.6f;
+
+    [Header("Suara Langkah")]
+    [SerializeField, Min(0.1f)] private float footstepInterval = 0.4f;
 
     [Header("Cahaya di Sekitar Player")]
     [SerializeField] private Color nightLightColor = new Color(1f, 0.82f, 0.58f, 1f);
@@ -47,6 +51,9 @@ public class Player : MonoBehaviour
     private Vector2 moveInput;
     private Coroutine wateringActionRoutine;
     private bool isWateringAction;
+    private float nextFootstepTime;
+    private Tilemap roadTilemap;
+    private Tilemap mapTilemap;
 
     /// <summary>Arah hadap terakhir pemain (berguna untuk sistem interaksi/animasi idle).</summary>
     public Vector2 FacingDirection { get; private set; } = Vector2.down;
@@ -61,6 +68,7 @@ public class Player : MonoBehaviour
         }
         Instance = this;
         GameSaveSystem.LoadIfPresent();
+        CacheFootstepTilemaps();
 
         rb = GetComponent<Rigidbody2D>();
         if (GameSaveSystem.HasLoadedSave && GameSaveSystem.Data.hasPlayerPosition)
@@ -117,6 +125,7 @@ public class Player : MonoBehaviour
         }
 
         ReadInput();
+        UpdateFootsteps();
         UpdateFacingDirection();
         UpdateAnimator();
         UpdateSpriteFlip();
@@ -148,6 +157,31 @@ public class Player : MonoBehaviour
     {
         if (moveInput.sqrMagnitude > 0.01f)
             FacingDirection = moveInput.normalized;
+    }
+
+    private void UpdateFootsteps()
+    {
+        if (moveInput.sqrMagnitude <= 0.01f || Time.time < nextFootstepTime)
+            return;
+
+        bool onRoad = roadTilemap != null
+            && roadTilemap.HasTile(roadTilemap.WorldToCell(transform.position));
+        bool onMap = mapTilemap == null
+            || mapTilemap.HasTile(mapTilemap.WorldToCell(transform.position));
+        BGMController.PlayFootstep(onRoad, onMap);
+        nextFootstepTime = Time.time + footstepInterval;
+    }
+
+    private void CacheFootstepTilemaps()
+    {
+        Tilemap[] tilemaps = FindObjectsByType<Tilemap>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (Tilemap tilemap in tilemaps)
+        {
+            if (string.Equals(tilemap.gameObject.name, "Jalan", System.StringComparison.OrdinalIgnoreCase))
+                roadTilemap = tilemap;
+            else if (string.Equals(tilemap.gameObject.name, "Map", System.StringComparison.OrdinalIgnoreCase))
+                mapTilemap = tilemap;
+        }
     }
 
     private void UpdateAnimator()
