@@ -30,11 +30,11 @@ MonoBehaviour:
   ispuReductionPerHarvest: 0.5
   soilWetDurationHours: 3
   maxDryHours: 9
-  spriteStage1: {fileID: -6471986522541490569, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
-  spriteStage2: {fileID: 2375029432974880439, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
-  spriteStage3: {fileID: 2375029432974880439, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  spriteStage1: {fileID: -8577800132899275999, guid: 2dc781bfb9950c148b6eea4aba6bba28, type: 3}
+  spriteStage2: {fileID: 194188459661593288, guid: 2dc781bfb9950c148b6eea4aba6bba28, type: 3}
+  spriteStage3: {fileID: -5868434888079159980, guid: 2dc781bfb9950c148b6eea4aba6bba28, type: 3}
   spriteMature: {fileID: 0}
-  spriteHarvest: {fileID: 7904731751914442689, guid: 37bc7f80b6933824396071d281e9a024, type: 3}
+  spriteHarvest: {fileID: 1726671510650765727, guid: 2dc781bfb9950c148b6eea4aba6bba28, type: 3}
   deadSprite: {fileID: 934778528523144599, guid: c89edd1eec6793444b758451155dd467, type: 3}
   seedInventoryIcon: {fileID: 4682662358285906006, guid: 17245e9ec58123b4d956537c793a15f9, type: 3}
   harvestInventoryIcon: {fileID: 3606664700309801587, guid: babefc2be6187de4eaef7c794e10178f, type: 3}

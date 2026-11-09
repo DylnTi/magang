@@ -1,0 +1,637 @@
+fileFormatVersion: 2
+guid: 2dc781bfb9950c148b6eea4aba6bba28
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6913126811377737671
+    second: plant herbal_0
+  - first:
+      213: -5594782537826853937
+    second: plant herbal_1
+  - first:
+      213: -7659403322296318532
+    second: plant herbal_2
+  - first:
+      213: -3942080675384279910
+    second: plant herbal_3
+  - first:
+      213: 8559872058522705372
+    second: plant herbal_4
+  - first:
+      213: 6187468081673470309
+    second: plant herbal_5
+  - first:
+      213: -903736271705063060
+    second: plant herbal_6
+  - first:
+      213: -7425221154192425272
+    second: plant herbal_7
+  - first:
+      213: -8577800132899275999
+    second: plant herbal_8
+  - first:
+      213: 194188459661593288
+    second: plant herbal_9
+  - first:
+      213: -5868434888079159980
+    second: plant herbal_10
+  - first:
+      213: 1726671510650765727
+    second: plant herbal_11
+  - first:
+      213: 1966768746255756746
+    second: plant herbal_12
+  - first:
+      213: -1312585791025438797
+    second: plant herbal_13
+  - first:
+      213: -9110207525149945488
+    second: plant herbal_14
+  - first:
+      213: 4584431283610560107
+    second: plant herbal_15
+  - first:
+      213: 2797022253299209121
+    second: plant herbal_16
+  - first:
+      213: 4394009210369097250
+    second: plant herbal_17
+  - first:
+      213: -1385679880609265616
+    second: plant herbal_18
+  - first:
+      213: 6267960272797194758
+    second: plant herbal_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: plant herbal_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 436
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cf1667253c50ff50800000000000000
+      internalID: 6913126811377737671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_1
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 417
+        width: 82
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcb954d9ce65b52b0800000000000000
+      internalID: -5594782537826853937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_2
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 406
+        width: 65
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb5c417724554b590800000000000000
+      internalID: -7659403322296318532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 405
+        width: 80
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9cb9c3038aea49c0800000000000000
+      internalID: -3942080675384279910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_4
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 327
+        width: 22
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdd990bf846cac670800000000000000
+      internalID: 8559872058522705372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_5
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 308
+        width: 65
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 561073b007d4ed550800000000000000
+      internalID: 6187468081673470309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_6
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 303
+        width: 103
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c61426a26a84573f0800000000000000
+      internalID: -903736271705063060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_7
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 304
+        width: 107
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cef4a563b054f890800000000000000
+      internalID: -7425221154192425272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_8
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 239
+        width: 43
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12b7d3ce93885f880800000000000000
+      internalID: -8577800132899275999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_9
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 237
+        width: 77
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ca0c9d0065e1b200800000000000000
+      internalID: 194188459661593288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_10
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 216
+        width: 75
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45d4884cf812f8ea0800000000000000
+      internalID: -5868434888079159980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_11
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 202
+        width: 94
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f914024379e56f710800000000000000
+      internalID: 1726671510650765727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_12
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 129
+        width: 28
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acd2aeb11cd5b4b10800000000000000
+      internalID: 1966768746255756746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_13
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 116
+        width: 69
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bf14bc6d22c8cde0800000000000000
+      internalID: -1312585791025438797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_14
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 107
+        width: 78
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 071d859168a029180800000000000000
+      internalID: -9110207525149945488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_15
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 113
+        width: 94
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b66abcc86fb2f9f30800000000000000
+      internalID: 4584431283610560107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_16
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 29
+        width: 46
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a313cc8be401d620800000000000000
+      internalID: 2797022253299209121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_17
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 26
+        width: 53
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22e38dba818aafc30800000000000000
+      internalID: 4394009210369097250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_18
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 25
+        width: 74
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03801ef7d7315cce0800000000000000
+      internalID: -1385679880609265616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plant herbal_19
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 18
+        width: 111
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60a5656b8a44cf650800000000000000
+      internalID: 6267960272797194758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      plant herbal_0: 6913126811377737671
+      plant herbal_1: -5594782537826853937
+      plant herbal_10: -5868434888079159980
+      plant herbal_11: 1726671510650765727
+      plant herbal_12: 1966768746255756746
+      plant herbal_13: -1312585791025438797
+      plant herbal_14: -9110207525149945488
+      plant herbal_15: 4584431283610560107
+      plant herbal_16: 2797022253299209121
+      plant herbal_17: 4394009210369097250
+      plant herbal_18: -1385679880609265616
+      plant herbal_19: 6267960272797194758
+      plant herbal_2: -7659403322296318532
+      plant herbal_3: -3942080675384279910
+      plant herbal_4: 8559872058522705372
+      plant herbal_5: 6187468081673470309
+      plant herbal_6: -903736271705063060
+      plant herbal_7: -7425221154192425272
+      plant herbal_8: -8577800132899275999
+      plant herbal_9: 194188459661593288
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
