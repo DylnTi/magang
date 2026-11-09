@@ -205,6 +205,7 @@ public static class GameSaveSystem
         newGamePending = true;
         autosaveTimer = 0f;
         AchievementManager.ResetSavedProgress();
+        ElderMissionManager.ResetSavedProgress();
         return true;
     }
 

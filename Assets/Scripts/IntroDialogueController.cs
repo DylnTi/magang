@@ -45,7 +45,7 @@ new IntroDialogueLine
 new IntroDialogueLine
 {
     characterName = "Tetua Desa",
-    text = "Beberapa hari ini udara Wanasari lagi kurang bagus, apalagi ada kabut asap kiriman dari kebakaran hutan di Bagimantan. Warga banyak yang batuk dan badanmu mungkin juga kaget."
+    text = "Beberapa hari ini udara Wanasari lagi kurang bagus, apalagi ada kabut asap kiriman dari kebakaran hutan di Kalimantan. Warga banyak yang batuk dan badanmu mungkin juga kaget."
 },
 new IntroDialogueLine
 {
@@ -85,7 +85,7 @@ new IntroDialogueLine
 new IntroDialogueLine
 {
     characterName = "Tetua Desa",
-    text = "Betul."
+    text = "Betul. Kebun luas ini bisa jadi sumber penghidupan yang layak, bukan cuma buat kamu, tapi juga keluarga lain di desa."
 },
 new IntroDialogueLine
 {
@@ -133,7 +133,9 @@ new IntroDialogueLine
     [SerializeField] private Image portraitImage;
     [SerializeField] private Button nextButton;
     [SerializeField] private Button skipButton;
+    [SerializeField] private Image startButtonImage;
     [SerializeField] private Image introBackground;
+    [SerializeField] private Sprite introBackgroundSprite;
 
     [Header("Portrait per karakter (opsional)")]
     [SerializeField] private Sprite MainPortrait;
@@ -145,6 +147,8 @@ new IntroDialogueLine
     private int currentLine;
     private Sprite fallbackPortrait;
     private bool fallbackPortraitWasEnabled;
+    private Image nextButtonImage;
+    private Sprite nextButtonSprite;
     private Canvas dialogueCanvas;
     private bool waitingForGameplay;
     private bool showingGameplayGuide;
@@ -152,6 +156,16 @@ new IntroDialogueLine
     private void Awake()
     {
         AutoAssignUI();
+        if (introBackground != null && introBackgroundSprite != null)
+            introBackground.sprite = introBackgroundSprite;
+
+        if (nextButton != null)
+        {
+            nextButtonImage = nextButton.GetComponent<Image>();
+            if (nextButtonImage != null)
+                nextButtonSprite = nextButtonImage.sprite;
+        }
+
         if (dialogueCanvas == null && portraitImage != null)
             dialogueCanvas = portraitImage.GetComponentInParent<Canvas>();
 
@@ -366,9 +380,16 @@ new IntroDialogueLine
 
         if (nextButton != null)
         {
+            bool isStartLine = currentLine == lines.Count - 1;
             TMP_Text buttonLabel = nextButton.GetComponentInChildren<TMP_Text>(true);
             if (buttonLabel != null)
-                buttonLabel.text = currentLine == lines.Count - 1 ? "Mulai" : "Lanjut";
+                buttonLabel.text = isStartLine ? "Mulai" : "Lanjut";
+
+            Sprite buttonSprite = isStartLine && startButtonImage != null
+                ? startButtonImage.sprite
+                : nextButtonSprite;
+            if (nextButtonImage != null && buttonSprite != null)
+                nextButtonImage.sprite = buttonSprite;
         }
     }
 

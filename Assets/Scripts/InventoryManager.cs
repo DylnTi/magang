@@ -44,6 +44,7 @@ public class InventoryManager : MonoBehaviour
     // Cache terpisah buat item BIBIT (icon-nya beda dari hasil panen)
     private readonly Dictionary<CropData, Item> cropToSeedItemCache = new Dictionary<CropData, Item>();
     private readonly Dictionary<CropData, Item> cropToToolItemCache = new Dictionary<CropData, Item>();
+    private InventorySlot[] toolbarSlots;
 
     public IReadOnlyDictionary<CropData, int> AllSeeds => seedInventory;
     public IReadOnlyDictionary<CropData, int> AllHarvests => harvestInventory;
@@ -69,6 +70,8 @@ public class InventoryManager : MonoBehaviour
         {
             inventorySlots = GetComponentsInChildren<InventorySlot>(true);
         }
+
+        CacheToolbarSlots();
 
         if (GameSaveSystem.HasLoadedSave)
             return;
@@ -99,6 +102,71 @@ public class InventoryManager : MonoBehaviour
     {
         if (GameSaveSystem.HasLoadedSave)
             RestoreSaveData(GameSaveSystem.Data);
+    }
+
+    private void Update()
+    {
+        if (Time.timeScale == 0f || InventoryPanelUI.IsMainInventoryOpen)
+            return;
+
+        if (toolbarSlots == null || toolbarSlots.Length == 0)
+            CacheToolbarSlots();
+        int slotCount = Mathf.Min(7, toolbarSlots.Length);
+        for (int i = 0; i < slotCount; i++)
+        {
+            if (!Input.GetKeyDown(KeyCode.Alpha1 + i))
+                continue;
+
+            SelectToolbarSlot(toolbarSlots[i]);
+            return;
+        }
+    }
+
+    private void CacheToolbarSlots()
+    {
+        GameObject toolbar = GameObject.Find("Toolbar");
+        toolbarSlots = toolbar != null
+            ? toolbar.GetComponentsInChildren<InventorySlot>(true)
+            : Array.Empty<InventorySlot>();
+    }
+
+    private static void SelectToolbarSlot(InventorySlot slot)
+    {
+        if (slot == null)
+            return;
+
+        ToolbarToolSlot toolSlot = slot.GetComponent<ToolbarToolSlot>();
+        if (toolSlot != null)
+        {
+            toolSlot.SelectThisTool();
+            return;
+        }
+
+        ToolbarSeedSlot seedSlot = slot.GetComponent<ToolbarSeedSlot>();
+        if (seedSlot != null)
+        {
+            seedSlot.SelectThisSeed();
+            return;
+        }
+
+        InventoryItem inventoryItem = slot.GetComponentInChildren<InventoryItem>();
+        if (inventoryItem == null || inventoryItem.item == null)
+            return;
+
+        Item item = inventoryItem.item;
+        ToolType tool = item.linkedToolCropData != null
+            ? item.linkedToolCropData.toolType
+            : item.toolType;
+        if (tool.IsTool())
+        {
+            inventoryItem.SelectForDelete();
+            GridTile.SelectTool(tool);
+        }
+        else if (item.linkedCropData != null)
+        {
+            inventoryItem.SelectForDelete();
+            GridTile.SelectCrop(item.linkedCropData);
+        }
     }
 
     // ==========================================

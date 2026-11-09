@@ -79,6 +79,7 @@ public class GridTile : MonoBehaviour
     public static event Action<ToolType> OnSelectedToolChanged;
     public static event Action OnPlantPopulationChanged;
     public static event Action<CropData> OnCropPlanted;
+    public static event Action<CropData> OnCropWatered;
 
     private static readonly HashSet<GridTile> ActiveTiles = new HashSet<GridTile>();
 
@@ -575,6 +576,7 @@ public class GridTile : MonoBehaviour
         {
             cropInstance.wateredToday = true;
             ISPUManager.Instance?.ReduceISPU(cropData.ispuReductionPerWater);
+            OnCropWatered?.Invoke(cropData);
         }
         RefreshSoilVisual();
         Player.Instance?.PlayWateringAnimation();

@@ -32,7 +32,7 @@ public class PauseMenuController : MonoBehaviour
 
     private void Update()
     {
-        if (inputOwner != this || !pauseOnEscape || Keyboard.current == null
+        if (inputOwner != this || !pauseOnEscape || ElderMissionManager.IsNotificationPausing || Keyboard.current == null
             || !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
@@ -65,9 +65,21 @@ public class PauseMenuController : MonoBehaviour
     public void TogglePause()
     {
         if (IsPaused)
-            Resume();
+        {
+            if (pausePanel != null && !pausePanel.activeSelf)
+                pausePanel.SetActive(true);
+            else
+                Resume();
+        }
         else
-            Pause();
+            OpenPauseMenu();
+    }
+
+    public void QuitGame()
+    {
+        Time.timeScale = 1f;
+        isPaused = false;
+        Application.Quit();
     }
 
     public void BackToMenu()

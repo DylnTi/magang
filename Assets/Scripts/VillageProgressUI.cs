@@ -28,6 +28,7 @@ public class VillageProgressUI : MonoBehaviour
     [SerializeField] private TMP_Text statusText;
 
     public bool IsCompleted { get; private set; }
+    public float OverallProgress { get; private set; }
 
     private const float MaximumISPU = 500f;
 
@@ -74,6 +75,7 @@ public class VillageProgressUI : MonoBehaviour
             ? (currentISPU <= targetISPU ? 1f : 0f)
             : Mathf.Clamp01((MaximumISPU - currentISPU) / (MaximumISPU - targetISPU));
         float overallProgress = Mathf.Min(plantProgress, ispuProgress);
+        OverallProgress = overallProgress;
 
         bool challengeFailed = EnvironmentalEventManager.Instance != null
             && EnvironmentalEventManager.Instance.IsChallengeFailed;

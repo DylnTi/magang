@@ -107,10 +107,10 @@ public class InventoryPanelUI : MonoBehaviour
 
     private void Update()
     {
-        if (mode != SlotMode.Seeds || !enableNumberKeySelection) return;
+        if (mode != SlotMode.Seeds || !enableNumberKeySelection || Time.timeScale == 0f) return;
 
-        // Tombol 1-9 (Alpha1..Alpha9) buat pilih slot langsung, mirip hotbar Minecraft
-        for (int i = 0; i < Mathf.Min(slotCount, 9); i++)
+        // Tombol 1-7 memilih slot toolbar.
+        for (int i = 0; i < Mathf.Min(slotCount, 7); i++)
         {
             if (Input.GetKeyDown(KeyCode.Alpha1 + i))
             {

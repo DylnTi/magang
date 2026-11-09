@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9e291f3fcc1f74741a100158b59eac31
+guid: 51812e6d5f27f824e9a7525e88c5903b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -562899828054045334
-    second: kebakaran hutan_0
+      213: -6561545283955123800
+    second: bangunan biasa_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: kebakaran hutan_0
+      name: bangunan biasa_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 512
-        height: 256
+        width: 128
+        height: 64
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a6dc5b8b69d2038f0800000000000000
-      internalID: -562899828054045334
+      spriteID: 8a9173c2455b0f4a0800000000000000
+      internalID: -6561545283955123800
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      kebakaran hutan_0: -562899828054045334
+      bangunan biasa_0: -6561545283955123800
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

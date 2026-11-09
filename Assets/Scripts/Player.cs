@@ -102,6 +102,13 @@ public class Player : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f)
+        {
+            moveInput = Vector2.zero;
+            UpdateAnimator();
+            return;
+        }
+
         if (InventoryPanelUI.IsMainInventoryOpen || isWateringAction)
         {
             moveInput = Vector2.zero;
