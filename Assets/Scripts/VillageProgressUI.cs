@@ -1,14 +1,16 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class VillageProgressUI : MonoBehaviour
 {
-    [Header("Syarat Tanaman Hidup")]
-    [SerializeField, Min(1)] private int targetLivingPlants = 100;
+    [Header("Target Tanaman yang Ditanam")]
+    [SerializeField, Min(1), FormerlySerializedAs("targetLivingPlants")]
+    private int targetPlantedPlants = 100;
 
     [SerializeField, TextArea(2, 3)]
-    private string plantRequirementDescription = "Pertahankan minimal 100 tanaman tetap hidup.";
+    private string plantRequirementDescription = "Tanam total minimal 100 tanaman.";
 
     [Header("Syarat Kualitas Udara")]
     [SerializeField, Range(0f, 500f)] private float targetISPU = 0f;
@@ -26,6 +28,7 @@ public class VillageProgressUI : MonoBehaviour
     [SerializeField] private TMP_Text plantRequirementText;
     [SerializeField] private TMP_Text ispuRequirementText;
     [SerializeField] private TMP_Text statusText;
+    [SerializeField] private TMP_Text residentHealthText;
 
     public bool IsCompleted { get; private set; }
     public float OverallProgress { get; private set; }
@@ -37,11 +40,12 @@ public class VillageProgressUI : MonoBehaviour
         LockSlider(overallProgressBar);
         LockSlider(plantProgressBar);
         LockSlider(ispuProgressBar);
+        EnsureResidentHealthText();
     }
 
     private void OnEnable()
     {
-        GridTile.OnPlantPopulationChanged += RefreshProgress;
+        AchievementManager.OnPlantedCountChanged += HandlePlantedCountChanged;
         ISPUManager.OnISPUChanged += HandleISPUChanged;
         EnvironmentalEventManager.OnChallengeFailed += HandleChallengeFailed;
         RefreshProgress();
@@ -49,9 +53,14 @@ public class VillageProgressUI : MonoBehaviour
 
     private void OnDisable()
     {
-        GridTile.OnPlantPopulationChanged -= RefreshProgress;
+        AchievementManager.OnPlantedCountChanged -= HandlePlantedCountChanged;
         ISPUManager.OnISPUChanged -= HandleISPUChanged;
         EnvironmentalEventManager.OnChallengeFailed -= HandleChallengeFailed;
+    }
+
+    private void HandlePlantedCountChanged(int count)
+    {
+        RefreshProgress();
     }
 
     private void HandleISPUChanged(float value, string status)
@@ -66,11 +75,11 @@ public class VillageProgressUI : MonoBehaviour
 
     private void RefreshProgress()
     {
-        int livingPlants = GridTile.CountLivingPlants();
+        int plantedPlants = AchievementManager.TotalPlantedCount;
         float currentISPU = ISPUManager.Instance != null
             ? ISPUManager.Instance.CurrentISPU
             : MaximumISPU;
-        float plantProgress = Mathf.Clamp01((float)livingPlants / Mathf.Max(1, targetLivingPlants));
+        float plantProgress = Mathf.Clamp01((float)plantedPlants / Mathf.Max(1, targetPlantedPlants));
         float ispuProgress = targetISPU >= MaximumISPU
             ? (currentISPU <= targetISPU ? 1f : 0f)
             : Mathf.Clamp01((MaximumISPU - currentISPU) / (MaximumISPU - targetISPU));
@@ -80,7 +89,7 @@ public class VillageProgressUI : MonoBehaviour
         bool challengeFailed = EnvironmentalEventManager.Instance != null
             && EnvironmentalEventManager.Instance.IsChallengeFailed;
         IsCompleted = !challengeFailed
-            && livingPlants >= targetLivingPlants
+            && plantedPlants >= targetPlantedPlants
             && currentISPU <= targetISPU + 0.001f;
 
         SetSlider(overallProgressBar, overallProgress);
@@ -91,16 +100,20 @@ public class VillageProgressUI : MonoBehaviour
             overallProgressText.text = $"Progress Desa: {overallProgress:P0}";
 
         if (plantProgressText != null)
-            plantProgressText.text = $"Tanaman hidup: {livingPlants}/{targetLivingPlants}";
+            plantProgressText.text = $"Tanaman ditanam: {plantedPlants}/{targetPlantedPlants}";
 
         if (ispuProgressText != null)
             ispuProgressText.text = $"ISPU: {currentISPU:0.0}/{targetISPU:0.0}";
 
+        plantRequirementDescription = $"Tanam total minimal {targetPlantedPlants} tanaman.";
         if (plantRequirementText != null)
             plantRequirementText.text = plantRequirementDescription;
 
         if (ispuRequirementText != null)
             ispuRequirementText.text = ispuRequirementDescription;
+
+        if (residentHealthText != null)
+            residentHealthText.text = $"Dampak Warga: {GetResidentImpact(currentISPU)}";
 
         if (statusText != null)
         {
@@ -111,6 +124,55 @@ public class VillageProgressUI : MonoBehaviour
             else
                 statusText.text = "Desa dalam Proses";
         }
+    }
+
+    private void EnsureResidentHealthText()
+    {
+        if (residentHealthText != null || statusText == null || statusText.transform.parent == null)
+            return;
+
+        GameObject labelObject = new GameObject(
+            "Resident Environmental Status",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(LayoutElement));
+        labelObject.transform.SetParent(statusText.transform.parent, false);
+        labelObject.transform.SetSiblingIndex(statusText.transform.GetSiblingIndex() + 1);
+
+        RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+        RectTransform statusRect = statusText.rectTransform;
+        labelRect.anchorMin = statusRect.anchorMin;
+        labelRect.anchorMax = statusRect.anchorMax;
+        labelRect.pivot = statusRect.pivot;
+        labelRect.sizeDelta = new Vector2(statusRect.sizeDelta.x, 20f);
+        labelRect.anchoredPosition = statusRect.anchoredPosition
+            + Vector2.down * (statusRect.sizeDelta.y * 0.5f + 11f);
+
+        LayoutElement layoutElement = labelObject.GetComponent<LayoutElement>();
+        layoutElement.ignoreLayout = true;
+
+        residentHealthText = labelObject.AddComponent<TextMeshProUGUI>();
+        residentHealthText.font = statusText.font;
+        residentHealthText.fontSharedMaterial = statusText.fontSharedMaterial;
+        residentHealthText.fontSize = Mathf.Min(statusText.fontSize, 12f);
+        residentHealthText.color = statusText.color;
+        residentHealthText.alignment = statusText.alignment;
+        residentHealthText.enableWordWrapping = false;
+        residentHealthText.overflowMode = TextOverflowModes.Ellipsis;
+        residentHealthText.raycastTarget = false;
+    }
+
+    private static string GetResidentImpact(float ispu)
+    {
+        if (ispu <= ISPUManager.GoodMaxISPU)
+            return "udara kondusif.";
+        if (ispu <= ISPUManager.ModerateMaxISPU)
+            return "warga sensitif perlu waspada.";
+        if (ispu <= ISPUManager.UnhealthyMaxISPU)
+            return "kualitas udara kurang sehat.";
+        if (ispu <= ISPUManager.VeryUnhealthyMaxISPU)
+            return "kurangi aktivitas di luar.";
+        return "hindari paparan udara luar.";
     }
 
     private static void LockSlider(Slider slider)

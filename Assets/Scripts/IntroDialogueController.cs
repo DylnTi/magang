@@ -42,12 +42,12 @@ new IntroDialogueLine
 new IntroDialogueLine
 {
     characterName = "Cleofolia  ",
-    text = "Namaku Cleofolia. Ummm... jadi, sebenarnya apa yang terjadi?"
+    text = "Namaku Cleofolia. Aku pulang ke Wanasari karena belum punya pekerjaan tetap dan tabunganku hampir habis. Tapi sebenarnya apa yang terjadi di desa ini?"
 },
 new IntroDialogueLine
 {
     characterName = "Tetua Desa",
-    text = "Beberapa hari ini udara Wanasari lagi kurang bagus, apalagi ada kabut asap kiriman dari kebakaran hutan di Kalimantan. Warga banyak yang batuk dan badanmu mungkin juga kaget."
+    text = "Beberapa hari ini udara Wanasari memburuk. Asap dari pabrik di sekitar desa bercampur dengan kabut asap kiriman dari kebakaran hutan. Beberapa warga mulai batuk."
 },
 new IntroDialogueLine
 {
@@ -77,17 +77,12 @@ new IntroDialogueLine
 new IntroDialogueLine
 {
     characterName = "Tetua Desa",
-    text = "Hasil panennya bisa kamu jual jadi koin. Dari situ kamu bisa beli bibit dan pupuk lagi. Kalau tekun, kebun ini bisa jadi sumber penghidupan yang layak, bukan cuma buat kamu, tapi juga keluarga lain di desa."
+    text = "Hasil panennya bisa kamu jual untuk mendapatkan koin. Koin itu bisa dipakai membeli bibit dan pupuk lagi. Kalau kebun ini dikelola dengan tekun, hasilnya bisa membantu memperbaiki keadaanmu dan menjadi sumber penghidupan."
 },
 new IntroDialogueLine
 {
     characterName = "Cleofolia  ",
-    text = "Jadi kebun kecil ini bisa bikin kita nggak kekurangan, ya? Asal rajin dan sabar merawatnya."
-},
-new IntroDialogueLine
-{
-    characterName = "Tetua Desa",
-    text = "Betul. Kebun luas ini bisa jadi sumber penghidupan yang layak, bukan cuma buat kamu, tapi juga keluarga lain di desa."
+    text = "Berarti aku bisa mulai membangun penghidupan dari kebun ini, ya? Aku akan berusaha merawatnya dan menggunakan hasil panen sebaik mungkin."
 },
 new IntroDialogueLine
 {

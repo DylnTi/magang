@@ -8,7 +8,12 @@ public class CoinManager : MonoBehaviour
 
     [SerializeField, Min(0)] private int startingCoins = 50;
 
+    [Header("Testing (Play Mode)")]
+    [SerializeField, Min(0), Tooltip("Edit saat Play Mode untuk mengubah saldo langsung.")]
+    private int inspectorCoins;
+
     public int Coins { get; private set; }
+    private int lastAppliedInspectorCoins;
 
     private void Awake()
     {
@@ -23,7 +28,17 @@ public class CoinManager : MonoBehaviour
         Coins = GameSaveSystem.HasLoadedSave
             ? Mathf.Max(0, GameSaveSystem.Data.coins)
             : startingCoins;
+        inspectorCoins = Coins;
+        lastAppliedInspectorCoins = inspectorCoins;
         OnCoinsChanged?.Invoke(Coins);
+    }
+
+    private void Update()
+    {
+        if (inspectorCoins == lastAppliedInspectorCoins)
+            return;
+
+        SetCoins(inspectorCoins);
     }
 
     private void OnDestroy()
@@ -52,6 +67,8 @@ public class CoinManager : MonoBehaviour
     private void SetCoins(int amount)
     {
         Coins = Mathf.Max(0, amount);
+        inspectorCoins = Coins;
+        lastAppliedInspectorCoins = inspectorCoins;
         OnCoinsChanged?.Invoke(Coins);
     }
 }

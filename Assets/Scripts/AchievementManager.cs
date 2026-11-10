@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,24 +7,30 @@ public class AchievementManager : MonoBehaviour
 {
     private const string HarvestCountKey = "Achievement_HarvestCount";
     private const string PlantedCountKey = "Achievement_PlantedCount";
+    private const string LegacyProductiveAchievementKey = "Achievement_productive_villager";
     private static readonly string[] AchievementIds =
     {
-        "green_beginner", "herbal_farmer", "productive_villager", "healthy_village", "wanasari_hero"
+        "green_beginner", "herbal_farmer", "productive_villager_50_coins", "healthy_village", "wanasari_hero"
     };
     private static readonly string[] AchievementTitles =
     {
-        "Pemula Hijau", "Hasil Panen Semua", "Warga Produktif", "Desa Sehat", "Pahlawan Wanasari"
+        "Pemula Hijau", "Petani Herbal", "Warga Produktif", "Desa Sehat", "Pahlawan Wanasari"
     };
+    public static event Action<int> OnPlantedCountChanged;
+    public static int TotalPlantedCount => Instance != null
+        ? Instance.plantedCount
+        : PlayerPrefs.GetInt(PlantedCountKey, 0);
+
     [SerializeField, TextArea] private string[] achievementRequirements =
     {
-        "Tanam 50 tanaman (semua jenis)", "Panen hasil (semua jenis)", "Panen 500 hasil (semua jenis)",
+        "Tanam 10 tanaman", "Kumpulkan 20 hasil panen", "Kumpulkan 50 koin",
         "Turunkan ISPU ke bawah 80", "Turunkan ISPU ke bawah 100"
     };
 
     [Header("Target Pencapaian")]
-    [SerializeField, Min(1)] private int plantsRequired = 50;
-    [SerializeField, Min(1)] private int harvestRequiredForFirst = 100;
-    [SerializeField, Min(1)] private int harvestRequiredForSecond = 500;
+    [SerializeField, Min(1)] private int plantsRequired = 10;
+    [SerializeField, Min(1)] private int harvestRequiredForFirst = 20;
+    [SerializeField, Min(1)] private int coinsRequiredForProductive = 50;
     [SerializeField, Min(0f)] private float healthyVillageISPUTarget = 80f;
     [SerializeField, Min(0f)] private float wanasariHeroISPUTarget = 100f;
 
@@ -38,6 +45,7 @@ public class AchievementManager : MonoBehaviour
 
     private int plantedCount;
     private int harvestCount;
+    private int currentCoins;
     private float previousISPU = float.NaN;
     private static AchievementManager Instance { get; set; }
 
@@ -52,8 +60,10 @@ public class AchievementManager : MonoBehaviour
         }
 
         Instance = this;
+        PlayerPrefs.DeleteKey(LegacyProductiveAchievementKey);
         harvestCount = PlayerPrefs.GetInt(HarvestCountKey, 0);
         plantedCount = PlayerPrefs.GetInt(PlantedCountKey, 0);
+        currentCoins = CoinManager.Instance != null ? CoinManager.Instance.Coins : 0;
         previousISPU = ISPUManager.Instance != null ? ISPUManager.Instance.CurrentISPU : float.NaN;
     }
 
@@ -66,7 +76,7 @@ public class AchievementManager : MonoBehaviour
     {
         plantsRequired = Mathf.Max(1, plantsRequired);
         harvestRequiredForFirst = Mathf.Max(1, harvestRequiredForFirst);
-        harvestRequiredForSecond = Mathf.Max(1, harvestRequiredForSecond);
+        coinsRequiredForProductive = Mathf.Max(1, coinsRequiredForProductive);
         healthyVillageISPUTarget = Mathf.Clamp(healthyVillageISPUTarget, 0f, 499.99f);
         wanasariHeroISPUTarget = Mathf.Clamp(wanasariHeroISPUTarget, 0f, 499.99f);
 
@@ -74,18 +84,18 @@ public class AchievementManager : MonoBehaviour
         {
             achievementRequirements = new[]
             {
-                "Tanam 50 tanaman (semua jenis)",
-                "Panen hasil (semua jenis)",
-                "Panen 500 hasil (semua jenis)",
+                "Tanam 10 tanaman",
+                "Kumpulkan 20 hasil panen",
+                "Kumpulkan 50 koin",
                 "Turunkan ISPU ke bawah 80",
                 "Turunkan ISPU ke bawah 100"
             };
             return;
         }
 
-        achievementRequirements[0] = $"Tanam {plantsRequired} tanaman (semua jenis)";
-        achievementRequirements[1] = $"Panen {harvestRequiredForFirst} hasil (semua jenis)";
-        achievementRequirements[2] = $"Panen {harvestRequiredForSecond} hasil (semua jenis)";
+        achievementRequirements[0] = $"Tanam {plantsRequired} tanaman";
+        achievementRequirements[1] = $"Kumpulkan {harvestRequiredForFirst} hasil panen";
+        achievementRequirements[2] = $"Kumpulkan {coinsRequiredForProductive} koin";
         achievementRequirements[3] = $"Turunkan ISPU ke bawah {healthyVillageISPUTarget:0.##}";
         achievementRequirements[4] = $"Turunkan ISPU ke bawah {wanasariHeroISPUTarget:0.##}";
     }
@@ -95,7 +105,7 @@ public class AchievementManager : MonoBehaviour
         InventoryManager.OnHarvestCollected += HandleHarvestCollected;
         GridTile.OnCropPlanted += HandleCropPlanted;
         ISPUManager.OnISPUChanged += HandleISPUChanged;
-        GameTimeManager.OnDayChanged += HandleDayChanged;
+        CoinManager.OnCoinsChanged += HandleCoinsChanged;
         if (togglePanelButton != null)
             togglePanelButton.onClick.AddListener(ToggleAchievementPanel);
     }
@@ -103,8 +113,10 @@ public class AchievementManager : MonoBehaviour
     private void Start()
     {
         CheckPlantingAchievement();
-        CheckHundredHarvestAchievement();
         CheckHarvestAchievement();
+        CheckProductiveAchievement();
+        if (CoinManager.Instance != null)
+            HandleCoinsChanged(CoinManager.Instance.Coins);
         if (ISPUManager.Instance != null)
             HandleISPUChanged(ISPUManager.Instance.CurrentISPU, null);
 
@@ -117,7 +129,7 @@ public class AchievementManager : MonoBehaviour
         InventoryManager.OnHarvestCollected -= HandleHarvestCollected;
         GridTile.OnCropPlanted -= HandleCropPlanted;
         ISPUManager.OnISPUChanged -= HandleISPUChanged;
-        GameTimeManager.OnDayChanged -= HandleDayChanged;
+        CoinManager.OnCoinsChanged -= HandleCoinsChanged;
         if (togglePanelButton != null)
             togglePanelButton.onClick.RemoveListener(ToggleAchievementPanel);
     }
@@ -136,7 +148,6 @@ public class AchievementManager : MonoBehaviour
         harvestCount += amount;
         PlayerPrefs.SetInt(HarvestCountKey, harvestCount);
         RefreshAchievementProgressSliders();
-        CheckHundredHarvestAchievement();
         CheckHarvestAchievement();
     }
 
@@ -147,13 +158,16 @@ public class AchievementManager : MonoBehaviour
 
         plantedCount++;
         PlayerPrefs.SetInt(PlantedCountKey, plantedCount);
+        OnPlantedCountChanged?.Invoke(plantedCount);
         RefreshAchievementProgressSliders();
         CheckPlantingAchievement();
     }
 
-    private void HandleDayChanged(int day)
+    private void HandleCoinsChanged(int coins)
     {
-        ResetAchievementProgress();
+        currentCoins = Mathf.Max(0, coins);
+        RefreshAchievementProgressSliders();
+        CheckProductiveAchievement();
     }
 
     private void HandleISPUChanged(float value, string status)
@@ -174,19 +188,19 @@ public class AchievementManager : MonoBehaviour
     private void CheckPlantingAchievement()
     {
         if (plantedCount >= plantsRequired)
-            Award("green_beginner", "Pemula Hijau", "Menanam 50 tanaman.");
-    }
-
-    private void CheckHundredHarvestAchievement()
-    {
-        if (harvestCount >= harvestRequiredForFirst)
-            Award("herbal_farmer", AchievementTitles[1], "Memanen 100 hasil dari semua jenis tanaman.");
+            Award("green_beginner", "Pemula Hijau", $"Menanam {plantsRequired} tanaman.");
     }
 
     private void CheckHarvestAchievement()
     {
-        if (harvestCount >= harvestRequiredForSecond)
-            Award("productive_villager", "Warga Produktif", "Memanen 500 hasil.");
+        if (harvestCount >= harvestRequiredForFirst)
+            Award("herbal_farmer", AchievementTitles[1], $"Mengumpulkan {harvestRequiredForFirst} hasil panen.");
+    }
+
+    private void CheckProductiveAchievement()
+    {
+        if (currentCoins >= coinsRequiredForProductive)
+            Award("productive_villager_50_coins", "Warga Produktif", $"Mengumpulkan {coinsRequiredForProductive} koin.");
     }
 
     private void Award(string id, string title, string description)
@@ -216,6 +230,8 @@ public class AchievementManager : MonoBehaviour
 
         Instance.harvestCount = 0;
         Instance.plantedCount = 0;
+        Instance.currentCoins = CoinManager.Instance != null ? CoinManager.Instance.Coins : 0;
+        OnPlantedCountChanged?.Invoke(0);
         Instance.RefreshAchievementProgressSliders();
         Instance.RefreshAchievementPanel();
     }
@@ -224,6 +240,7 @@ public class AchievementManager : MonoBehaviour
     {
         PlayerPrefs.DeleteKey(HarvestCountKey);
         PlayerPrefs.DeleteKey(PlantedCountKey);
+        PlayerPrefs.DeleteKey(LegacyProductiveAchievementKey);
         foreach (string achievementId in AchievementIds)
             PlayerPrefs.DeleteKey($"Achievement_{achievementId}");
     }
@@ -280,7 +297,7 @@ public class AchievementManager : MonoBehaviour
         {
             Mathf.Clamp01((float)plantedCount / plantsRequired),
             Mathf.Clamp01((float)harvestCount / harvestRequiredForFirst),
-            Mathf.Clamp01((float)harvestCount / harvestRequiredForSecond),
+            Mathf.Clamp01((float)currentCoins / coinsRequiredForProductive),
             GetISPUProgress(currentISPU, healthyVillageISPUTarget),
             GetISPUProgress(currentISPU, wanasariHeroISPUTarget)
         };
