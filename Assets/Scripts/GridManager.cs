@@ -16,9 +16,6 @@ public class GridManager : MonoBehaviour
              "(disarankan, supaya bisa pisahkan tanah dekoratif dari tanah yang bisa ditanami).")]
     [SerializeField] private Tilemap farmableTilemap;
 
-    [Tooltip("Tilemap visual tanah sebelum dicangkul. Ambil sprite dari cell Tanah yang sama dengan Farmable.")]
-    [SerializeField] private Tilemap soilTilemap;
-
     [Header("Prefab Petak")]
     [Tooltip("Prefab yang punya komponen GridTile.cs + BoxCollider2D")]
     [SerializeField] private GameObject plotTilePrefab;
@@ -56,14 +53,7 @@ public class GridManager : MonoBehaviour
                 if (!farmableTilemap.HasTile(cellPos)) continue;
 
                 Vector3 worldPos = farmableTilemap.GetCellCenterWorld(cellPos);
-                GameObject plotObject = Instantiate(plotTilePrefab, worldPos, Quaternion.identity, plotsParent);
-
-                if (soilTilemap != null)
-                {
-                    GridTile gridTile = plotObject.GetComponent<GridTile>();
-                    if (gridTile != null)
-                        gridTile.SetUntilledSoilSprite(soilTilemap.GetSprite(cellPos));
-                }
+                Instantiate(plotTilePrefab, worldPos, Quaternion.identity, plotsParent);
             }
         }
 

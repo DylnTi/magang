@@ -24,7 +24,6 @@ public class GridTile : MonoBehaviour
     private SoilData soilData = new SoilData();
     private CropInstance cropInstance;
     private Color originalSoilColor = Color.white;
-    private Sprite originalSoilSprite;
 
     private CropData cropData => cropInstance != null ? cropInstance.data : null;
     private bool isPlanted => cropInstance != null;
@@ -95,7 +94,6 @@ public class GridTile : MonoBehaviour
         if (soilRenderer != null)
         {
             originalSoilColor = soilRenderer.color;
-            originalSoilSprite = soilRenderer.sprite;
         }
 
         GameSaveSystem.LoadIfPresent();
@@ -436,14 +434,6 @@ public class GridTile : MonoBehaviour
         RefreshSoilVisual();
     }
 
-    public void SetUntilledSoilSprite(Sprite sprite)
-    {
-        if (sprite == null || soilRenderer == null) return;
-
-        originalSoilSprite = sprite;
-        RefreshSoilVisual();
-    }
-
     private float GetWetDurationMinutes()
     {
         int durationHours = cropData != null
@@ -712,17 +702,18 @@ public class GridTile : MonoBehaviour
     {
         if (soilRenderer == null) return;
 
-        if (isTilled)
+        if (!isTilled)
         {
-            if (isWatered && wetTilledSoilSprite != null)
-                soilRenderer.sprite = wetTilledSoilSprite;
-            else if (tilledSoilSprite != null)
-                soilRenderer.sprite = tilledSoilSprite;
+            soilRenderer.enabled = false;
+            soilRenderer.color = originalSoilColor;
+            return;
         }
-        else if (originalSoilSprite != null)
-        {
-            soilRenderer.sprite = originalSoilSprite;
-        }
+
+        soilRenderer.enabled = true;
+        if (isWatered && wetTilledSoilSprite != null)
+            soilRenderer.sprite = wetTilledSoilSprite;
+        else if (tilledSoilSprite != null)
+            soilRenderer.sprite = tilledSoilSprite;
 
         soilRenderer.color = isWatered && wetTilledSoilSprite == null
             ? wateredSoilColor

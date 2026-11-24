@@ -5,23 +5,39 @@ using UnityEngine.SceneManagement;
 
 public class BGMController : MonoBehaviour
 {
+    private const string SfxVolumePreferenceKey = "Audio_SfxVolume";
+    private const string MusicVolumePreferenceKey = "Audio_MusicVolume";
+
     [Serializable]
-    private sealed class SceneTrack
+    public sealed class SceneTrack
     {
         public string sceneName;
         public AudioClip introClip;
         public AudioClip loopClip;
     }
 
+    [Serializable]
+    public sealed class ButtonSfxOverride
+    {
+        public Button button;
+        public AudioClip clip;
+        [Range(0f, 1f)] public float volume = 1f;
+    }
+
     private static BGMController instance;
 
     [SerializeField] private SceneTrack[] sceneTracks;
-    [SerializeField] private AudioClip introClip;
-    [SerializeField] private AudioClip loopClip;
+
+    [Header("Bag Open Buttons")]
+    [SerializeField] private AudioClip bagOpenClip;
+    [SerializeField] private Button[] bagOpenButtons;
 
     [Header("UI Click Buttons")]
     [SerializeField] private AudioClip uiClickClip;
     [SerializeField] private Button[] uiClickButtons;
+
+    [Header("Button SFX Overrides")]
+    [SerializeField] private ButtonSfxOverride[] buttonSfxOverrides;
 
     [Header("Gameplay SFX")]
     [SerializeField] private AudioClip grassFootstepClip;
@@ -30,7 +46,6 @@ public class BGMController : MonoBehaviour
     [SerializeField] private AudioClip hoeClip;
     [SerializeField] private AudioClip plantingClip;
     [SerializeField] private AudioClip inventorySelectClip;
-    [SerializeField] private AudioClip inventoryOpenClip;
     [SerializeField] private AudioClip pickupClip;
     [SerializeField] private AudioClip harvestClip;
     [SerializeField] private AudioClip itemPlaceClip;
@@ -38,11 +53,15 @@ public class BGMController : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float gameplaySfxVolume = 1f;
     [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.45f;
 
+    [Header("Volume Adjustment")]
+    [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float musicVolume = 1f;
+
     private AudioSource introSource;
     private AudioSource loopSource;
     private AudioSource sfxSource;
-    private bool inventoryStateInitialized;
-    private bool inventoryWasOpen;
+    private Slider sfxVolumeSlider;
+    private Slider musicVolumeSlider;
     private readonly System.Collections.Generic.HashSet<Button> registeredClickButtons =
         new System.Collections.Generic.HashSet<Button>();
 
@@ -51,53 +70,33 @@ public class BGMController : MonoBehaviour
         if (instance != null && instance != this)
         {
             string sceneName = gameObject.scene.name;
-            if (!TryGetSceneTrack(sceneName, out AudioClip nextIntroClip, out AudioClip nextLoopClip))
-            {
-                nextIntroClip = introClip;
-                nextLoopClip = loopClip;
-
-                if (nextIntroClip == null && nextLoopClip == null)
-                {
-                    AudioSource[] localSources = GetComponents<AudioSource>();
-                    if (localSources.Length == 1)
-                        nextLoopClip = localSources[0].clip;
-                    else if (localSources.Length > 1)
-                    {
-                        nextIntroClip = localSources[0].clip;
-                        nextLoopClip = localSources[1].clip;
-                    }
-                }
-            }
-
-            if (nextIntroClip != null || nextLoopClip != null)
+            if (TryGetSceneTrack(sceneName, out AudioClip nextIntroClip, out AudioClip nextLoopClip))
                 instance.StoreSceneTrack(sceneName, nextIntroClip, nextLoopClip);
 
             instance.CopySfxSettings(this);
-            instance.RegisterUiClickButtons(uiClickButtons);
+            instance.RegisterButtonSfx(bagOpenButtons, bagOpenClip);
+            instance.RegisterButtonSfx(uiClickButtons, uiClickClip);
+            instance.RegisterButtonSfxOverrides(buttonSfxOverrides);
             Destroy(gameObject);
             return;
         }
 
         instance = this;
+        if (transform.parent != null)
+            transform.SetParent(null, true);
         DontDestroyOnLoad(gameObject);
+        LoadVolumeSettings();
 
         AudioSource[] sources = GetComponents<AudioSource>();
-        if (sources.Length == 1 && introClip == null && loopClip == null)
+        if (sources.Length == 1)
         {
             introSource = gameObject.AddComponent<AudioSource>();
             loopSource = sources[0];
-            loopClip = loopSource.clip;
         }
         else
         {
             introSource = sources.Length > 0 ? sources[0] : gameObject.AddComponent<AudioSource>();
             loopSource = sources.Length > 1 ? sources[1] : gameObject.AddComponent<AudioSource>();
-
-            if (introClip == null && loopClip == null && sources.Length > 1)
-            {
-                introClip = introSource.clip;
-                loopClip = loopSource.clip;
-            }
         }
         sfxSource = sources.Length > 2 ? sources[2] : gameObject.AddComponent<AudioSource>();
 
@@ -111,40 +110,64 @@ public class BGMController : MonoBehaviour
         sfxSource.playOnAwake = false;
         sfxSource.loop = false;
         sfxSource.spatialBlend = 0f;
+        ApplyMusicVolume();
 
-        RegisterUiClickButtons(uiClickButtons);
+        RegisterButtonSfx(bagOpenButtons, bagOpenClip);
+        RegisterButtonSfx(uiClickButtons, uiClickClip);
+        RegisterButtonSfxOverrides(buttonSfxOverrides);
         SceneManager.sceneLoaded += HandleSceneLoaded;
-        PlayTrackForScene(SceneManager.GetActiveScene().name, true);
+        PlayTrackForScene(SceneManager.GetActiveScene().name);
     }
 
-    private void RegisterUiClickButtons(Button[] buttons)
+    private void RegisterButtonSfx(Button[] buttons, AudioClip clip)
     {
-        if (buttons == null)
+        if (buttons == null || clip == null)
             return;
 
         foreach (Button button in buttons)
         {
-            if (button == null || !registeredClickButtons.Add(button))
+            if (button == null)
                 continue;
+
+            registeredClickButtons.Add(button);
 
             UIButtonSfx buttonSfx = button.GetComponent<UIButtonSfx>();
             if (buttonSfx == null)
                 buttonSfx = button.gameObject.AddComponent<UIButtonSfx>();
 
-            buttonSfx.Configure(uiClickClip, gameplaySfxVolume);
+            buttonSfx.Configure(clip, gameplaySfxVolume);
+        }
+    }
+
+    private void RegisterButtonSfxOverrides(ButtonSfxOverride[] overrides)
+    {
+        if (overrides == null)
+            return;
+
+        foreach (ButtonSfxOverride entry in overrides)
+        {
+            if (entry == null || entry.button == null || entry.clip == null)
+                continue;
+
+            registeredClickButtons.Add(entry.button);
+            UIButtonSfx buttonSfx = entry.button.GetComponent<UIButtonSfx>();
+            if (buttonSfx == null)
+                buttonSfx = entry.button.gameObject.AddComponent<UIButtonSfx>();
+
+            buttonSfx.Configure(entry.clip, entry.volume);
         }
     }
 
     private void CopySfxSettings(BGMController source)
     {
         if (source.uiClickClip != null) uiClickClip = source.uiClickClip;
+        if (source.bagOpenClip != null) bagOpenClip = source.bagOpenClip;
         if (source.grassFootstepClip != null) grassFootstepClip = source.grassFootstepClip;
         if (source.roadFootstepClip != null) roadFootstepClip = source.roadFootstepClip;
         if (source.wateringClip != null) wateringClip = source.wateringClip;
         if (source.hoeClip != null) hoeClip = source.hoeClip;
         if (source.plantingClip != null) plantingClip = source.plantingClip;
         if (source.inventorySelectClip != null) inventorySelectClip = source.inventorySelectClip;
-        if (source.inventoryOpenClip != null) inventoryOpenClip = source.inventoryOpenClip;
         if (source.pickupClip != null) pickupClip = source.pickupClip;
         if (source.harvestClip != null) harvestClip = source.harvestClip;
         if (source.itemPlaceClip != null) itemPlaceClip = source.itemPlaceClip;
@@ -157,51 +180,107 @@ public class BGMController : MonoBehaviour
 
     private void PlayTrack(AudioClip newIntroClip, AudioClip newLoopClip)
     {
+        if (introSource.clip == newIntroClip && loopSource.clip == newLoopClip
+            && ((newIntroClip != null && introSource.isPlaying)
+                || (newLoopClip != null && loopSource.isPlaying)))
+            return;
+
         introSource.Stop();
         loopSource.Stop();
-        introClip = newIntroClip;
-        loopClip = newLoopClip;
-        introSource.clip = introClip;
-        loopSource.clip = loopClip;
+        introSource.clip = newIntroClip;
+        loopSource.clip = newLoopClip;
 
-        if (introClip != null)
+        if (newIntroClip != null)
         {
             introSource.Play();
 
-            if (loopClip != null)
-                loopSource.PlayScheduled(AudioSettings.dspTime + introClip.length);
+            if (newLoopClip != null)
+                loopSource.PlayScheduled(AudioSettings.dspTime + newIntroClip.length);
         }
-        else if (loopClip != null)
+        else if (newLoopClip != null)
         {
             loopSource.Play();
         }
     }
 
-    private void Update()
+    public static void PlaySfx(AudioClip clip, float volume = 1f)
     {
-        bool inventoryIsOpen = InventoryPanelUI.IsMainInventoryOpen;
-        if (!inventoryStateInitialized)
-        {
-            inventoryWasOpen = inventoryIsOpen;
-            inventoryStateInitialized = true;
-            return;
-        }
-
-        if (inventoryIsOpen && !inventoryWasOpen)
-            PlayInventoryOpen();
-
-        inventoryWasOpen = inventoryIsOpen;
+        PlaySfx(clip, volume, null);
     }
 
-    public static void PlaySfx(AudioClip clip, float volume = 1f)
+    public static void PlaySfx(AudioClip clip, float volume, AudioSource output)
     {
         if (clip == null)
             return;
 
-        if (instance != null && instance.sfxSource != null)
-            instance.sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume));
+        float finalVolume = Mathf.Clamp01(volume) * (instance != null
+            ? instance.sfxVolume
+            : PlayerPrefs.GetFloat(SfxVolumePreferenceKey, 1f));
+
+        if (output != null)
+            output.PlayOneShot(clip, finalVolume);
+        else if (instance != null && instance.sfxSource != null)
+            instance.sfxSource.PlayOneShot(clip, finalVolume);
         else
-            AudioSource.PlayClipAtPoint(clip, Vector3.zero, Mathf.Clamp01(volume));
+            AudioSource.PlayClipAtPoint(clip, Vector3.zero, finalVolume);
+    }
+
+    public void BindVolumeSliders(Slider sfxSlider, Slider musicSlider)
+    {
+        if (sfxVolumeSlider != null)
+            sfxVolumeSlider.onValueChanged.RemoveListener(SetSfxVolume);
+        if (musicVolumeSlider != null)
+            musicVolumeSlider.onValueChanged.RemoveListener(SetMusicVolume);
+
+        sfxVolumeSlider = sfxSlider;
+        musicVolumeSlider = musicSlider;
+
+        if (sfxVolumeSlider != null)
+        {
+            sfxVolumeSlider.minValue = 0f;
+            sfxVolumeSlider.maxValue = 1f;
+            sfxVolumeSlider.wholeNumbers = false;
+            sfxVolumeSlider.SetValueWithoutNotify(sfxVolume);
+            sfxVolumeSlider.onValueChanged.AddListener(SetSfxVolume);
+        }
+
+        if (musicVolumeSlider != null)
+        {
+            musicVolumeSlider.minValue = 0f;
+            musicVolumeSlider.maxValue = 1f;
+            musicVolumeSlider.wholeNumbers = false;
+            musicVolumeSlider.SetValueWithoutNotify(musicVolume);
+            musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
+        }
+    }
+
+    private void LoadVolumeSettings()
+    {
+        sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumePreferenceKey, sfxVolume));
+        musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumePreferenceKey, musicVolume));
+    }
+
+    private void SetSfxVolume(float volume)
+    {
+        sfxVolume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat(SfxVolumePreferenceKey, sfxVolume);
+        PlayerPrefs.Save();
+    }
+
+    private void SetMusicVolume(float volume)
+    {
+        musicVolume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat(MusicVolumePreferenceKey, musicVolume);
+        PlayerPrefs.Save();
+        ApplyMusicVolume();
+    }
+
+    private void ApplyMusicVolume()
+    {
+        if (introSource != null)
+            introSource.volume = musicVolume;
+        if (loopSource != null)
+            loopSource.volume = musicVolume;
     }
 
     public static void PlayFootstep(bool onRoad, bool onMap)
@@ -243,13 +322,15 @@ public class BGMController : MonoBehaviour
     public static void PlayInventoryOpen()
     {
         if (instance != null)
-            PlaySfx(instance.inventoryOpenClip, instance.gameplaySfxVolume);
+            PlaySfx(instance.bagOpenClip, instance.gameplaySfxVolume);
     }
 
     public static void PlayPickup(bool isHarvest)
     {
         if (instance != null)
-            PlaySfx(isHarvest ? instance.harvestClip : instance.pickupClip, instance.gameplaySfxVolume);
+            PlaySfx(
+                isHarvest ? instance.harvestClip : instance.pickupClip,
+                instance.gameplaySfxVolume);
     }
 
     public static void PlayItemPlace()
@@ -266,11 +347,10 @@ public class BGMController : MonoBehaviour
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        inventoryStateInitialized = false;
-        PlayTrackForScene(scene.name, false);
+        PlayTrackForScene(scene.name);
     }
 
-    private void PlayTrackForScene(string sceneName, bool useDefaultTrack)
+    private void PlayTrackForScene(string sceneName)
     {
         if (TryGetSceneTrack(sceneName, out AudioClip trackIntroClip, out AudioClip trackLoopClip))
         {
@@ -278,14 +358,8 @@ public class BGMController : MonoBehaviour
             return;
         }
 
-        if (useDefaultTrack && (introClip != null || loopClip != null))
-        {
-            PlayTrack(introClip, loopClip);
-            return;
-        }
-
         Debug.LogWarning(
-            $"[BGMController] Tidak ada klip BGM untuk scene '{sceneName}'. Isi Scene Tracks atau AudioSource Clip.",
+            $"[BGMController] Tidak ada klip BGM untuk scene '{sceneName}'. Isi track scene tersebut di Scene Tracks.",
             this);
     }
 

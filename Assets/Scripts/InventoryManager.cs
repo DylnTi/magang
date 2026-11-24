@@ -773,6 +773,10 @@ public class InventoryManager : MonoBehaviour
                 slotData.kind = "cropTool";
                 slotData.cropId = GameSaveSystem.GetCropId(item.linkedToolCropData);
             }
+            else if (CompostBin.Instance != null && item == CompostBin.Instance.ItemBahan)
+            {
+                slotData.kind = "compostIngredient";
+            }
             else if (item.linkedFertilizerCropData != null)
             {
                 slotData.kind = "item";
@@ -905,11 +909,31 @@ public class InventoryManager : MonoBehaviour
                 CropData crop = GameSaveSystem.FindCrop(savedSlot.cropId);
                 return crop != null ? GetOrCreateToolItemForCrop(crop) : null;
             }
+            case "compostIngredient":
+                return CompostBin.Instance != null ? CompostBin.Instance.ItemBahan : null;
             case "item":
-                return FindSavedItem(savedSlot);
+            {
+                Item savedItem = FindSavedItem(savedSlot);
+                return savedItem != null ? savedItem : FindSavedCompostIngredient(savedSlot);
+            }
             default:
                 return null;
         }
+    }
+
+    private static Item FindSavedCompostIngredient(InventorySlotSaveData savedSlot)
+    {
+        Item compostIngredient = CompostBin.Instance != null ? CompostBin.Instance.ItemBahan : null;
+        if (compostIngredient == null
+            || !string.Equals(compostIngredient.name, savedSlot.itemId, StringComparison.Ordinal)
+            || !string.Equals(compostIngredient.itemName, savedSlot.itemName, StringComparison.Ordinal)
+            || compostIngredient.fertilizerLevel != savedSlot.fertilizerLevel
+            || compostIngredient.toolType != (ToolType)savedSlot.toolType
+            || compostIngredient.isStackable != savedSlot.isStackable
+            || !Mathf.Approximately(compostIngredient.fertilizerGrowthMultiplier, savedSlot.fertilizerGrowthMultiplier))
+            return null;
+
+        return compostIngredient;
     }
 
     private static Item FindSavedItem(InventorySlotSaveData savedSlot)

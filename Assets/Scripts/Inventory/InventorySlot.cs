@@ -2,10 +2,18 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-public class InventorySlot : MonoBehaviour, IDropHandler, IPointerClickHandler
+public class InventorySlot : MonoBehaviour, IPointerClickHandler
 {
+    private static readonly Color SelectedOutlineColor = new Color(1f, 0.85f, 0.2f, 1f);
+    private static InventorySlot selectedSlot;
+    private Outline outline;
+
     private void Awake()
     {
+        outline = GetComponent<Outline>();
+        if (outline != null)
+            outline.enabled = false;
+
         Image slotBackground = GetComponent<Image>();
         if (slotBackground != null)
         {
@@ -13,15 +21,38 @@ public class InventorySlot : MonoBehaviour, IDropHandler, IPointerClickHandler
             {
                 slotBackground.color = Color.white;
                 slotBackground.raycastTarget = true;
-
-                Outline outline = GetComponent<Outline>();
-                if (outline != null) outline.enabled = false;
             }
             else
             {
                 slotBackground.raycastTarget = true;
             }
         }
+    }
+
+    public void SetSelected(bool selected)
+    {
+        if (!selected)
+        {
+            if (selectedSlot == this)
+                selectedSlot = null;
+            if (outline != null)
+                outline.enabled = false;
+            return;
+        }
+
+        if (selectedSlot != null && selectedSlot != this)
+            selectedSlot.SetSelected(false);
+
+        selectedSlot = this;
+
+        if (outline == null)
+        {
+            outline = gameObject.AddComponent<Outline>();
+        }
+
+        outline.effectColor = SelectedOutlineColor;
+        outline.effectDistance = new Vector2(3f, 3f);
+        outline.enabled = true;
     }
 
     public bool IsInsideMainInventory()
@@ -39,24 +70,6 @@ public class InventorySlot : MonoBehaviour, IDropHandler, IPointerClickHandler
         return false;
     }
 
-    public void OnDrop(PointerEventData eventData)
-    {
-        if (IsInsideMainInventory() && InventoryTabManager.Instance != null && !InventoryTabManager.Instance.IsAllTabActive)
-        {
-            Debug.Log($"[Inventory] Tidak bisa menaruh item di tab '{InventoryTabManager.Instance.CurrentCategory}'! Silakan taruh di tab Semua (All).");
-            return;
-        }
-
-        GameObject dropped = eventData.pointerDrag;
-        InventoryItem draggableItem = dropped != null ? dropped.GetComponent<InventoryItem>() : null;
-        InventoryItem existingItem = GetComponentInChildren<InventoryItem>();
-
-        if (draggableItem != null && (existingItem == null || existingItem.item == null))
-        {
-            draggableItem.parentAfterDrag = transform;
-        }
-    }
-
     public void OnPointerClick(PointerEventData eventData)
     {
         InventoryItem slotItem = GetComponentInChildren<InventoryItem>();
@@ -64,6 +77,7 @@ public class InventorySlot : MonoBehaviour, IDropHandler, IPointerClickHandler
         {
             InventoryItem.ClearSelection();
             GridTile.SelectCrop(null);
+            SetSelected(true);
             InventoryPanelUI.SelectEmptySlot(transform.GetSiblingIndex());
         }
     }

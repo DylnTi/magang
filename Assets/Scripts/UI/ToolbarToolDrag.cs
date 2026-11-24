@@ -26,6 +26,20 @@ public class ToolbarSlotDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     public void OnBeginDrag(PointerEventData eventData)
     {
         currentlyDragged = this;
+        InventoryPanelUI.ClearEmptySlotSelection();
+
+        ToolbarToolSlot toolSlot = GetComponent<ToolbarToolSlot>();
+        if (toolSlot != null)
+        {
+            toolSlot.SelectThisToolForDrag();
+        }
+        else
+        {
+            ToolbarSeedSlot seedSlot = GetComponent<ToolbarSeedSlot>();
+            if (seedSlot != null)
+                seedSlot.SelectThisSeedForDrag();
+        }
+
         canvasGroup.blocksRaycasts = false; // biar OnDrop di slot lain kedeteksi
         canvasGroup.alpha = 0.5f; // efek visual lagi di-drag
     }

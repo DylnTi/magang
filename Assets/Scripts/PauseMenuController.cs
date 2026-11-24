@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class PauseMenuController : MonoBehaviour
 {
@@ -13,6 +14,10 @@ public class PauseMenuController : MonoBehaviour
     [SerializeField] private string newGameSceneName = "IntroDialog";
     [SerializeField] private bool pauseOnEscape = true;
 
+    [Header("Audio Sliders (opsional)")]
+    [SerializeField] private Slider sfxVolumeSlider;
+    [SerializeField] private Slider musicVolumeSlider;
+
     public bool IsPaused => isPaused;
 
     private void Awake()
@@ -23,12 +28,59 @@ public class PauseMenuController : MonoBehaviour
 
     private void Start()
     {
+        BindSoundSliders();
+
         if (pausePanel != null)
             pausePanel.SetActive(false);
 
         if (!IntroDialogueController.IsGameplayGuideActive)
             Time.timeScale = 1f;
         isPaused = false;
+    }
+
+    private void BindSoundSliders()
+    {
+        if (pausePanel == null)
+            return;
+
+        Slider discoveredSfxSlider = null;
+        Slider discoveredMusicSlider = null;
+        foreach (Slider slider in pausePanel.GetComponentsInChildren<Slider>(true))
+        {
+            if (HasNamedParent(slider.transform, "Music"))
+                discoveredMusicSlider = slider;
+            else if (HasNamedParent(slider.transform, "sfx")
+                || HasNamedParent(slider.transform, "SOUND"))
+                discoveredSfxSlider = slider;
+        }
+
+        if (sfxVolumeSlider == null)
+            sfxVolumeSlider = discoveredSfxSlider;
+        if (musicVolumeSlider == null)
+            musicVolumeSlider = discoveredMusicSlider;
+
+        if (sfxVolumeSlider == null && musicVolumeSlider == null)
+            return;
+
+        BGMController audioController = FindFirstObjectByType<BGMController>();
+        if (audioController == null)
+        {
+            Debug.LogWarning("[PauseMenu] BGMController tidak ditemukan; slider volume belum dapat dihubungkan.", this);
+            return;
+        }
+
+        audioController.BindVolumeSliders(sfxVolumeSlider, musicVolumeSlider);
+    }
+
+    private static bool HasNamedParent(Transform child, string parentName)
+    {
+        for (Transform current = child.parent; current != null; current = current.parent)
+        {
+            if (string.Equals(current.name, parentName, System.StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     private void Update()

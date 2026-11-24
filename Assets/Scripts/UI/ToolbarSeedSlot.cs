@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
-public class ToolbarSeedSlot : MonoBehaviour
+public class ToolbarSeedSlot : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IBeginDragHandler
 {
     [SerializeField] private CropData crop;
+    private int suppressClickFrame = -1;
 
     /// <summary>Akses publik ke crop slot ini, dipakai ToolbarSlotDrag buat nuker isi slot.</summary>
     public CropData Crop
@@ -24,6 +26,35 @@ public class ToolbarSeedSlot : MonoBehaviour
 
     public void SelectThisSeed()
     {
+        if (Time.frameCount == suppressClickFrame)
+            return;
+
+        SelectSeed(true);
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        suppressClickFrame = -1;
+        SelectSeed(false);
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        suppressClickFrame = Time.frameCount;
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        SelectSeed(false);
+    }
+
+    public void SelectThisSeedForDrag()
+    {
+        SelectSeed(false);
+    }
+
+    private void SelectSeed(bool toggleIfAlreadySelected)
+    {
         if (GetComponent<ToolbarToolSlot>() != null)
             return;
 
@@ -36,12 +67,14 @@ public class ToolbarSeedSlot : MonoBehaviour
         {
             InventoryItem.ClearSelection();
             GridTile.SelectCrop(null);
+            if (!toggleIfAlreadySelected)
+                InventoryPanelUI.SelectEmptySlot(transform.GetSiblingIndex());
             return;
         }
 
         bool isAlreadySelected = GridTile.SelectedTool == ToolType.None
             && GridTile.SelectedCropToPlant == selectedCrop;
-        if (isAlreadySelected)
+        if (isAlreadySelected && toggleIfAlreadySelected)
         {
             InventoryItem.ClearSelection();
             GridTile.SelectCrop(null);

@@ -10,6 +10,7 @@ public class UIButtonSfx : MonoBehaviour, IPointerDownHandler, ISubmitHandler
 
     private Button button;
     private AudioSource audioSource;
+    private AudioSource configuredSource;
 
     private void Awake()
     {
@@ -25,10 +26,11 @@ public class UIButtonSfx : MonoBehaviour, IPointerDownHandler, ISubmitHandler
             sound = audioSource.clip;
     }
 
-    public void Configure(AudioClip clip, float sfxVolume)
+    public void Configure(AudioClip clip, float sfxVolume, AudioSource source = null)
     {
         sound = clip;
         volume = Mathf.Clamp01(sfxVolume);
+        configuredSource = source;
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -43,6 +45,6 @@ public class UIButtonSfx : MonoBehaviour, IPointerDownHandler, ISubmitHandler
     {
         AudioClip clip = sound != null ? sound : audioSource != null ? audioSource.clip : null;
         if (clip != null && button != null && button.interactable)
-            BGMController.PlaySfx(clip, volume);
+            BGMController.PlaySfx(clip, volume, configuredSource);
     }
 }

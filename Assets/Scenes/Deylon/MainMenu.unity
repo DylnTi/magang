@@ -145,11 +145,44 @@ MonoBehaviour:
   m_GameObject: {fileID: 31517811}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e41247c6b743daf43815c2ebb5be8f61, type: 3}
+  m_Script: {fileID: 11500000, guid: d40bdba85d4283a428eee7afdf98bea5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BGMController
-  introClip: {fileID: 8300000, guid: 3e8737ecebb8d4c21adc1310b5cb8e26, type: 3}
-  loopClip: {fileID: 8300000, guid: 9215d6661e86e4688865039f478e1446, type: 3}
+  sceneTracks:
+  - sceneName: MainMenu
+    introClip: {fileID: 8300000, guid: 3e8737ecebb8d4c21adc1310b5cb8e26, type: 3}
+    loopClip: {fileID: 8300000, guid: 9215d6661e86e4688865039f478e1446, type: 3}
+  - sceneName: IntroDialog
+    introClip: {fileID: 8300000, guid: d0dd0f104b2b34c95b4cb3418bf94db2, type: 3}
+    loopClip: {fileID: 8300000, guid: a71f7b96e582944dd92b9003e0633d4b, type: 3}
+  - sceneName: My Farm
+    introClip: {fileID: 0}
+    loopClip: {fileID: 8300000, guid: d08ebcf05a5e3d737a292577fc84fb87, type: 3}
+  bagOpenClip: {fileID: 0}
+  bagOpenButtons: []
+  uiClickClip: {fileID: 0}
+  uiClickButtons: []
+  buttonSfxOverrides:
+  - button: {fileID: 735077483}
+    clip: {fileID: 8300000, guid: 249f3430c730ead4e8df2fbf0a38675a, type: 3}
+    volume: 1
+  - button: {fileID: 1397236271}
+    clip: {fileID: 8300000, guid: 249f3430c730ead4e8df2fbf0a38675a, type: 3}
+    volume: 1
+  grassFootstepClip: {fileID: 0}
+  roadFootstepClip: {fileID: 0}
+  wateringClip: {fileID: 0}
+  hoeClip: {fileID: 0}
+  plantingClip: {fileID: 0}
+  inventorySelectClip: {fileID: 0}
+  pickupClip: {fileID: 0}
+  harvestClip: {fileID: 0}
+  itemPlaceClip: {fileID: 0}
+  plantGrowthClip: {fileID: 0}
+  gameplaySfxVolume: 1
+  footstepVolume: 0.45
+  sfxVolume: 1
+  musicVolume: 1
 --- !u!4 &31517813
 Transform:
   m_ObjectHideFlags: 0
@@ -1418,6 +1451,8 @@ MonoBehaviour:
   menuSceneName: MainMenu
   newGameSceneName: IntroDialog
   pauseOnEscape: 1
+  sfxVolumeSlider: {fileID: 0}
+  musicVolumeSlider: {fileID: 0}
 --- !u!114 &2141877073
 MonoBehaviour:
   m_ObjectHideFlags: 0

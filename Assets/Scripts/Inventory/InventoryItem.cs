@@ -32,16 +32,13 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public static event Action<InventoryItem> OnSelectionChanged;
 
     private Outline slotSelectionOutline;
+    private InventorySlot selectedInventorySlot;
 
     public static void ClearSelection()
     {
         if (Selected == null) return;
 
-        if (Selected.slotSelectionOutline != null)
-        {
-            Selected.slotSelectionOutline.enabled = false;
-            Selected.slotSelectionOutline = null;
-        }
+        Selected.SetSlotSelected(false);
 
         Selected = null;
         OnSelectionChanged?.Invoke(null);
@@ -246,10 +243,10 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         if (Hovered == this) Hovered = null;
         if (Selected == this)
         {
+            SetSlotSelected(false);
             Selected = null;
             OnSelectionChanged?.Invoke(null);
         }
-        if (slotSelectionOutline != null) slotSelectionOutline.enabled = false;
     }
 
     // --- KLIK KIRI = pilih jadi bibit/alat aktif ---
@@ -319,23 +316,39 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void SelectForDelete()
     {
-        if (Selected != null && Selected != this && Selected.slotSelectionOutline != null)
-            Selected.slotSelectionOutline.enabled = false;
+        if (Selected != null && Selected != this)
+            Selected.SetSlotSelected(false);
 
         Selected = this;
         OnSelectionChanged?.Invoke(this);
 
-        InventorySlot slot = GetComponentInParent<InventorySlot>();
-        if (slot == null) return;
+        SetSlotSelected(true);
+    }
 
-        Image slotImage = slot.GetComponent<Image>();
-        if (slotImage == null) return;
+    private void SetSlotSelected(bool selected)
+    {
+        if (selected)
+        {
+            InventorySlot slot = GetComponentInParent<InventorySlot>();
+            if (slot == null) return;
 
-        slotSelectionOutline = slot.GetComponent<Outline>();
-        if (slotSelectionOutline == null) slotSelectionOutline = slot.gameObject.AddComponent<Outline>();
-        slotSelectionOutline.effectColor = new Color(1f, 0.85f, 0.2f, 1f);
-        slotSelectionOutline.effectDistance = new Vector2(3f, 3f);
-        slotSelectionOutline.enabled = true;
+            selectedInventorySlot = slot;
+            slot.SetSelected(selected);
+            slotSelectionOutline = slot.GetComponent<Outline>();
+        }
+        else
+        {
+            InventorySlot slot = selectedInventorySlot != null
+                ? selectedInventorySlot
+                : GetComponentInParent<InventorySlot>();
+            if (slot != null)
+                slot.SetSelected(false);
+            else if (slotSelectionOutline != null)
+                slotSelectionOutline.enabled = false;
+
+            selectedInventorySlot = null;
+            slotSelectionOutline = null;
+        }
     }
 
     public bool IsTool => item != null
@@ -378,10 +391,10 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             Hovered = null;
         if (Selected == this)
         {
+            SetSlotSelected(false);
             Selected = null;
             OnSelectionChanged?.Invoke(null);
         }
-        if (slotSelectionOutline != null) slotSelectionOutline.enabled = false;
 
         if (count <= 0)
             Destroy(gameObject);
@@ -390,6 +403,18 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     // --- DRAG AND DROP LOGIC ---
     public void OnBeginDrag(PointerEventData eventData)
     {
+        ToolbarToolSlot toolbarTool = GetComponentInParent<ToolbarToolSlot>();
+        if (toolbarTool != null)
+        {
+            toolbarTool.SelectThisToolForDrag();
+        }
+        else
+        {
+            ToolbarSeedSlot toolbarSeed = GetComponentInParent<ToolbarSeedSlot>();
+            if (toolbarSeed != null)
+                toolbarSeed.SelectThisSeedForDrag();
+        }
+
         canvasGroup.blocksRaycasts = false;
 
         parentAfterDrag = transform.parent;
@@ -404,6 +429,7 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        bool wasSelected = this == Selected;
         DeleteButtonUI trashTarget = eventData.pointerEnter != null
             ? eventData.pointerEnter.GetComponentInParent<DeleteButtonUI>()
             : null;
@@ -469,17 +495,14 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         parentAfterDrag = targetSlot.transform;
         ResetAfterDrag();
         BGMController.PlayItemPlace();
-        if (this == Selected)
+        if (wasSelected)
             SelectForDelete();
     }
 
     private void PrepareForMove()
     {
-        if (slotSelectionOutline != null)
-        {
-            slotSelectionOutline.enabled = false;
-            slotSelectionOutline = null;
-        }
+        if (this == Selected)
+            SetSlotSelected(false);
     }
 
     private void ResetAfterDrag()

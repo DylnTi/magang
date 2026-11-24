@@ -36,6 +36,6 @@ MonoBehaviour:
   spriteMature: {fileID: 0}
   spriteHarvest: {fileID: 4584431283610560107, guid: 2dc781bfb9950c148b6eea4aba6bba28, type: 3}
   deadSprite: {fileID: 934778528523144599, guid: c89edd1eec6793444b758451155dd467, type: 3}
-  seedInventoryIcon: {fileID: -2667050503290065436, guid: 17245e9ec58123b4d956537c793a15f9, type: 3}
+  seedInventoryIcon: {fileID: 1966768746255756746, guid: 2dc781bfb9950c148b6eea4aba6bba28, type: 3}
   harvestInventoryIcon: {fileID: 406083434955881377, guid: babefc2be6187de4eaef7c794e10178f, type: 3}
   toolIcon: {fileID: 0}

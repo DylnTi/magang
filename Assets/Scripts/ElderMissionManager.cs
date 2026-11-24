@@ -86,11 +86,20 @@ public class ElderMissionManager : MonoBehaviour
         RefreshMissionUI();
 
         if (currentStage == 0 && PlayerPrefs.GetInt(IntroNotificationShownKey, 0) == 0)
-        {
-            PlayerPrefs.SetInt(IntroNotificationShownKey, 1);
-            PlayerPrefs.Save();
-            ShowNotification($"Tetua Desa: {ElderMessages[0]}");
-        }
+            StartCoroutine(ShowIntroNotificationAfterGameplayGuide());
+    }
+
+    private IEnumerator ShowIntroNotificationAfterGameplayGuide()
+    {
+        while (IntroDialogueController.IsGameplayGuideActive)
+            yield return null;
+
+        if (currentStage != 0 || PlayerPrefs.GetInt(IntroNotificationShownKey, 0) != 0)
+            yield break;
+
+        PlayerPrefs.SetInt(IntroNotificationShownKey, 1);
+        PlayerPrefs.Save();
+        ShowNotification($"Tetua Desa: {ElderMessages[0]}");
     }
 
     private void Update()
