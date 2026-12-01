@@ -24,10 +24,7 @@ public class CoinManager : MonoBehaviour
         }
 
         Instance = this;
-        GameSaveSystem.LoadIfPresent();
-        Coins = GameSaveSystem.HasLoadedSave
-            ? Mathf.Max(0, GameSaveSystem.Data.coins)
-            : startingCoins;
+        Coins = startingCoins;
         inspectorCoins = Coins;
         lastAppliedInspectorCoins = inspectorCoins;
         OnCoinsChanged?.Invoke(Coins);

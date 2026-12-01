@@ -149,9 +149,6 @@ public class PauseMenuController : MonoBehaviour
 
     public void BackToMenu()
     {
-        if (!GameSaveSystem.SaveGame())
-            Debug.LogWarning("[PauseMenu] Save belum dilakukan sebelum kembali ke menu.", this);
-
         Time.timeScale = 1f;
         isPaused = false;
 
@@ -164,23 +161,6 @@ public class PauseMenuController : MonoBehaviour
         SceneManager.LoadScene(menuSceneName);
     }
 
-    public void SaveGame()
-    {
-        if (!GameSaveSystem.SaveGame())
-            Debug.LogWarning("[PauseMenu] Save belum dilakukan. Pastikan game sedang berada di scene gameplay.", this);
-    }
-
-    public void LoadGame()
-    {
-        if (!GameSaveSystem.LoadSavedGame())
-        {
-            Debug.LogWarning("[PauseMenu] Belum ada save yang dapat dimuat.", this);
-            return;
-        }
-
-        ReloadCurrentScene();
-    }
-
     public void RestartFromBeginning()
     {
         if (string.IsNullOrWhiteSpace(newGameSceneName))
@@ -189,19 +169,11 @@ public class PauseMenuController : MonoBehaviour
             return;
         }
 
-        if (!GameSaveSystem.StartNewGame())
-            return;
-
+        AchievementManager.ResetSavedProgress();
+        ElderMissionManager.ResetSavedProgress();
         Time.timeScale = 1f;
         isPaused = false;
         SceneManager.LoadScene(newGameSceneName);
-    }
-
-    private void ReloadCurrentScene()
-    {
-        Time.timeScale = 1f;
-        isPaused = false;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void OnDestroy()

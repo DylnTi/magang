@@ -34,10 +34,7 @@ public class ISPUManager : MonoBehaviour
         Instance = this;
 
         maxEnvironmentISPU = Mathf.Clamp(maxEnvironmentISPU, 1f, 500f);
-        GameSaveSystem.LoadIfPresent();
-        currentISPU = GameSaveSystem.HasLoadedSave
-            ? Mathf.Clamp(GameSaveSystem.Data.ispu, 0f, maxEnvironmentISPU)
-            : Mathf.Clamp(currentISPU, 0f, maxEnvironmentISPU);
+        currentISPU = Mathf.Clamp(currentISPU, 0f, maxEnvironmentISPU);
     }
 
     private void Start()

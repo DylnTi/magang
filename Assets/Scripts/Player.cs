@@ -67,19 +67,9 @@ public class Player : MonoBehaviour
             return;
         }
         Instance = this;
-        GameSaveSystem.LoadIfPresent();
         CacheFootstepTilemaps();
 
         rb = GetComponent<Rigidbody2D>();
-        if (GameSaveSystem.HasLoadedSave && GameSaveSystem.Data.hasPlayerPosition)
-        {
-            Vector3 savedPosition = new Vector3(
-                GameSaveSystem.Data.playerX,
-                GameSaveSystem.Data.playerY,
-                GameSaveSystem.Data.playerZ);
-            rb.position = savedPosition;
-            transform.position = savedPosition;
-        }
 
         // Pergerakan top-down tidak butuh gravitasi & rotasi fisik
         rb.gravityScale = 0f;

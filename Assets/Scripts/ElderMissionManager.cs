@@ -242,7 +242,7 @@ public class ElderMissionManager : MonoBehaviour
                 ? "Selesai"
                 : displayStage == 3
                     ? GetVillageProgressText()
-                    : "0/2";
+                    : "0/1";
         if (nextMissionText != null)
             nextMissionText.text = missionComplete
                 ? "Semua misi utama selesai."
@@ -252,12 +252,12 @@ public class ElderMissionManager : MonoBehaviour
         if (missionProgressSlider != null)
         {
             missionProgressSlider.minValue = 0f;
-            missionProgressSlider.maxValue = 2f;
+            missionProgressSlider.maxValue = 1f;
             missionProgressSlider.interactable = false;
             float progress = missionComplete
-                ? 2f
+                ? 1f
                 : displayStage == 3 && villageProgress != null
-                    ? villageProgress.OverallProgress * 2f
+                    ? villageProgress.OverallProgress * 1f
                     : 0f;
             missionProgressSlider.SetValueWithoutNotify(progress);
         }
