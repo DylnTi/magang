@@ -26,6 +26,8 @@ public class BGMController : MonoBehaviour
 
     private static BGMController instance;
 
+    public static BGMController Instance => instance;
+
     [SerializeField] private SceneTrack[] sceneTracks;
 
     [Header("Bag Open Buttons")]
@@ -227,6 +229,12 @@ public class BGMController : MonoBehaviour
 
     public void BindVolumeSliders(Slider sfxSlider, Slider musicSlider)
     {
+        if (instance != null && instance != this)
+        {
+            instance.BindVolumeSliders(sfxSlider, musicSlider);
+            return;
+        }
+
         if (sfxVolumeSlider != null)
             sfxVolumeSlider.onValueChanged.RemoveListener(SetSfxVolume);
         if (musicVolumeSlider != null)

@@ -62,7 +62,9 @@ public class PauseMenuController : MonoBehaviour
         if (sfxVolumeSlider == null && musicVolumeSlider == null)
             return;
 
-        BGMController audioController = FindFirstObjectByType<BGMController>();
+        BGMController audioController = BGMController.Instance;
+        if (audioController == null)
+            audioController = FindAnyObjectByType<BGMController>();
         if (audioController == null)
         {
             Debug.LogWarning("[PauseMenu] BGMController tidak ditemukan; slider volume belum dapat dihubungkan.", this);
