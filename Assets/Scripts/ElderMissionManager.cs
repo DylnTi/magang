@@ -32,7 +32,6 @@ public class ElderMissionManager : MonoBehaviour
     [SerializeField] private Button openJournalButton;
     [SerializeField] private Button elderMissionTabButton;
     [SerializeField] private Button achievementTabButton;
-    [SerializeField] private Button closeJournalButton;
 
     [Header("Teks Misi Tetua")]
     [SerializeField] private TMP_Text missionTitleText;
@@ -77,8 +76,6 @@ public class ElderMissionManager : MonoBehaviour
             elderMissionTabButton.onClick.AddListener(ShowElderMissionTab);
         if (achievementTabButton != null)
             achievementTabButton.onClick.AddListener(ShowAchievementTab);
-        if (closeJournalButton != null)
-            closeJournalButton.onClick.AddListener(CloseJournal);
     }
 
     private void Start()
@@ -99,7 +96,7 @@ public class ElderMissionManager : MonoBehaviour
 
         PlayerPrefs.SetInt(IntroNotificationShownKey, 1);
         PlayerPrefs.Save();
-        ShowNotification($"Tetua Desa: {ElderMessages[0]}");
+        ShowNotification($"{ElderMessages[0]}");
     }
 
     private void Update()
@@ -130,8 +127,6 @@ public class ElderMissionManager : MonoBehaviour
             elderMissionTabButton.onClick.RemoveListener(ShowElderMissionTab);
         if (achievementTabButton != null)
             achievementTabButton.onClick.RemoveListener(ShowAchievementTab);
-        if (closeJournalButton != null)
-            closeJournalButton.onClick.RemoveListener(CloseJournal);
 
         StopNotificationAndRestoreTime();
     }

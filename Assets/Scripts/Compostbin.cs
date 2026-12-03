@@ -38,8 +38,6 @@ public class CompostBin : MonoBehaviour
     [SerializeField] private GameObject compostPanel;
     [Tooltip("Tombol ikon kompos di HUD/layar untuk membuka panel Mesin Kompos.")]
     [SerializeField] private Button openButton;
-    [Tooltip("Tombol tutup panel.")]
-    [SerializeField] private Button closeButton;
 
     [Header("Status & Notifikasi")]
     [SerializeField] private TMP_Text statusText;
@@ -323,8 +321,6 @@ public class CompostBin : MonoBehaviour
                 }
             }
         }
-        if (closeButton == null && searchRoot != null)
-            closeButton = FindButton(searchRoot, "Close", "Tutup", "x");
     }
 
     private void InitSlots()
@@ -423,12 +419,6 @@ public class CompostBin : MonoBehaviour
                     if (openButton == null) openButton = b;
                 }
             }
-        }
-
-        if (closeButton != null)
-        {
-            closeButton.onClick.RemoveAllListeners();
-            closeButton.onClick.AddListener(CloseUI);
         }
     }
 

@@ -30,10 +30,43 @@ public class VillageProgressUI : MonoBehaviour
     [SerializeField] private TMP_Text statusText;
     [SerializeField] private TMP_Text residentHealthText;
 
+    [Header("Tutup Panel")]
+    [SerializeField, Tooltip("Opsional. Jika kosong, mencari GameObject bernama 'UI PROGRESS DESA'.")]
+    private GameObject progressPanel;
+
     public bool IsCompleted { get; private set; }
     public float OverallProgress { get; private set; }
 
     private const float MaximumISPU = 500f;
+    private const string ProgressPanelObjectName = "UI PROGRESS DESA";
+
+    public void CloseProgressPanel()
+    {
+        GameObject panelToClose = progressPanel;
+        if (panelToClose == null)
+        {
+            foreach (GameObject candidate in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (candidate.scene.IsValid()
+                    && candidate.scene.isLoaded
+                    && candidate.name == ProgressPanelObjectName)
+                {
+                    panelToClose = candidate;
+                    break;
+                }
+            }
+        }
+
+        if (panelToClose == null)
+        {
+            Debug.LogError(
+                $"[VillageProgressUI] Panel '{ProgressPanelObjectName}' tidak ditemukan. Hubungkan Progress Panel di Inspector.",
+                this);
+            return;
+        }
+
+        panelToClose.SetActive(false);
+    }
 
     private void Awake()
     {

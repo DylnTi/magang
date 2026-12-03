@@ -22,6 +22,20 @@ public class InventorySellButtonUI : MonoBehaviour
             amountInput.contentType = TMP_InputField.ContentType.IntegerNumber;
     }
 
+    public void CloseSellPanel()
+    {
+        GameObject panelToClose = sellPanelDisplay != null
+            ? sellPanelDisplay
+            : GameObject.Find("Jual");
+        if (panelToClose == null)
+        {
+            Debug.LogError("[InventorySellButtonUI] Panel 'Jual' tidak ditemukan. Hubungkan Sell Panel Display di Inspector.", this);
+            return;
+        }
+
+        panelToClose.SetActive(false);
+    }
+
     private void OnEnable()
     {
         InventoryItem.OnSelectionChanged += HandleSelectionChanged;
