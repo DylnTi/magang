@@ -96,12 +96,14 @@ public class InventoryManager : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f || InventoryPanelUI.IsMainInventoryOpen)
+        if (Time.timeScale == 0f
+            || InventoryPanelUI.IsMainInventoryOpen
+            || InventoryPanelUI.IsTypingIntoInputField())
             return;
 
         if (toolbarSlots == null || toolbarSlots.Length == 0)
             CacheToolbarSlots();
-        int slotCount = Mathf.Min(7, toolbarSlots.Length);
+        int slotCount = Mathf.Min(9, toolbarSlots.Length);
         for (int i = 0; i < slotCount; i++)
         {
             if (!Input.GetKeyDown(KeyCode.Alpha1 + i))

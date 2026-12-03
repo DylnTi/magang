@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// Bikin seluruh tampilan slot inventory (Toolbar bibit ATAU Main Inventory hasil panen)
@@ -31,6 +32,17 @@ public class InventoryPanelUI : MonoBehaviour
             GameObject mainInventoryGroup = GameObject.Find("Group-MainInventory");
             return mainInventoryGroup != null && mainInventoryGroup.activeInHierarchy;
         }
+    }
+
+    public static bool IsTypingIntoInputField()
+    {
+        GameObject selectedObject = EventSystem.current != null
+            ? EventSystem.current.currentSelectedGameObject
+            : null;
+
+        return selectedObject != null
+            && (selectedObject.GetComponentInParent<TMP_InputField>() != null
+                || selectedObject.GetComponentInParent<InputField>() != null);
     }
 
     public enum SlotMode { Seeds, Harvest }
@@ -112,10 +124,12 @@ public class InventoryPanelUI : MonoBehaviour
 
     private void Update()
     {
-        if (mode != SlotMode.Seeds || !enableNumberKeySelection || Time.timeScale == 0f) return;
+        if (mode != SlotMode.Seeds || !enableNumberKeySelection || Time.timeScale == 0f
+            || IsTypingIntoInputField())
+            return;
 
-        // Tombol 1-7 memilih slot toolbar.
-        for (int i = 0; i < Mathf.Min(slotCount, 7); i++)
+        // Tombol 1-9 memilih slot toolbar.
+        for (int i = 0; i < Mathf.Min(slotCount, 9); i++)
         {
             if (Input.GetKeyDown(KeyCode.Alpha1 + i))
             {
