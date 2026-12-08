@@ -126,6 +126,10 @@ new IntroDialogueLine
 
     [Header("UI (otomatis dicari berdasarkan nama GameObject)")]
     [SerializeField] private TMP_Text characterNameText;
+    [SerializeField] private TMP_Text gameSystemNameText;
+    [Header("Nama karakter berbentuk gambar (dua GameObject Image)")]
+    [SerializeField] private Image cleofoliaNameImage;
+    [SerializeField] private Image villageElderNameImage;
     [SerializeField] private TMP_Text dialogueText;
     [SerializeField] private Image portraitImage;
     [SerializeField] private Button nextButton;
@@ -135,12 +139,14 @@ new IntroDialogueLine
     [SerializeField] private Sprite introBackgroundSprite;
     [SerializeField] private GameObject gameplayGuideDarkBackground;
 
-    [Header("Portrait per karakter (opsional)")]
+    [Header("Portrait per karakter (atur di Inspector)")]
     [SerializeField] private Sprite MainPortrait;
     [SerializeField] private Sprite villageElderPortrait;
-    [SerializeField] private Sprite guidePortrait;
     [SerializeField] private Sprite MainPortrait2;
     [SerializeField] private Sprite MainPortrait3;
+
+    [Header("Portrait panduan (opsional)")]
+    [SerializeField] private Sprite guidePortrait;
 
     private int currentLine;
     private Sprite fallbackPortrait;
@@ -379,8 +385,7 @@ new IntroDialogueLine
             return;
         }
 
-        if (characterNameText != null)
-            characterNameText.text = line.characterName ?? string.Empty;
+        DisplayCharacterName(line.characterName);
 
         dialogueText.text = line.text ?? string.Empty;
 
@@ -407,6 +412,35 @@ new IntroDialogueLine
         }
     }
 
+    private void DisplayCharacterName(string characterName)
+    {
+        string normalizedName = characterName != null ? characterName.Trim() : string.Empty;
+        bool isCleofolia = string.Equals(normalizedName, "Cleofolia", StringComparison.OrdinalIgnoreCase);
+        bool isVillageElder = string.Equals(normalizedName, "Tetua Desa", StringComparison.OrdinalIgnoreCase);
+        bool isGameSystem = string.Equals(normalizedName, "Panduan", StringComparison.OrdinalIgnoreCase);
+        bool showCleofoliaImage = isCleofolia && cleofoliaNameImage != null && cleofoliaNameImage.sprite != null;
+        bool showElderImage = isVillageElder && villageElderNameImage != null && villageElderNameImage.sprite != null;
+
+        if (cleofoliaNameImage != null)
+            cleofoliaNameImage.gameObject.SetActive(showCleofoliaImage);
+        if (villageElderNameImage != null)
+            villageElderNameImage.gameObject.SetActive(showElderImage);
+
+        if (gameSystemNameText != null)
+        {
+            gameSystemNameText.gameObject.SetActive(isGameSystem);
+            gameSystemNameText.text = isGameSystem ? characterName ?? string.Empty : string.Empty;
+        }
+
+        if (characterNameText != null)
+        {
+            bool showText = !showCleofoliaImage && !showElderImage
+                && (!isGameSystem || gameSystemNameText == null);
+            characterNameText.enabled = showText;
+            characterNameText.text = showText ? characterName ?? string.Empty : string.Empty;
+        }
+    }
+
     private Sprite GetPortraitForCharacter(string characterName)
     {
         return characterName switch
@@ -426,6 +460,15 @@ new IntroDialogueLine
         foreach (Transform child in children)
         {
             string normalizedName = NormalizeName(child.name);
+            if (cleofoliaNameImage == null && normalizedName == "charactername")
+                cleofoliaNameImage = child.GetComponent<Image>();
+            else if (villageElderNameImage == null
+                && (normalizedName == "charactername(1)" || normalizedName == "charactername1"))
+                villageElderNameImage = child.GetComponent<Image>();
+
+            if (gameSystemNameText == null && normalizedName == "charactername(2)")
+                gameSystemNameText = child.GetComponent<TMP_Text>();
+
             if (characterNameText == null && normalizedName == "charactername")
                 characterNameText = child.GetComponent<TMP_Text>();
             else if (dialogueText == null && normalizedName == "dialoguetext")

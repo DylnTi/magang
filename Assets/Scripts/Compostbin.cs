@@ -96,6 +96,7 @@ public class CompostBin : MonoBehaviour
     private Item readyItem;
     private int readyCount = 0;
     private Coroutine messageRoutine;
+    private GameObject closeButtonContainer;
 
     public bool IsCrafting => craftingIndex >= 0;
     public bool IsOpen => compostPanel != null && compostPanel.activeSelf;
@@ -127,6 +128,8 @@ public class CompostBin : MonoBehaviour
                 Debug.Log("[CompostBin] compostPanel dialihkan ke 'Panel Kompos' (child).");
             }
         }
+
+        BindCloseControls();
     }
 
     private void OnEnable()
@@ -162,6 +165,13 @@ public class CompostBin : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (compostPanel != null && compostPanel.activeSelf
+            && closeButtonContainer != null && !closeButtonContainer.activeSelf)
+            closeButtonContainer.SetActive(true);
+    }
+
     private void OnMouseDown()
     {
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
@@ -178,13 +188,22 @@ public class CompostBin : MonoBehaviour
 
     public void OpenUI()
     {
+        if (!gameObject.activeSelf)
+            gameObject.SetActive(true);
+
         if (compostPanel != null) compostPanel.SetActive(true);
+        if (closeButtonContainer != null) closeButtonContainer.SetActive(true);
         RefreshUI();
     }
 
     public void CloseUI()
     {
         if (compostPanel != null) compostPanel.SetActive(false);
+        if (closeButtonContainer != null) closeButtonContainer.SetActive(false);
+
+        PauseMenuController pauseMenu = FindFirstObjectByType<PauseMenuController>();
+        if (pauseMenu != null && pauseMenu.IsPaused)
+            pauseMenu.Resume();
     }
 
     public void ToggleUI()
@@ -404,21 +423,43 @@ public class CompostBin : MonoBehaviour
             takeOutputButton.onClick.AddListener(TakeCraftedOutput);
         }
 
-        // Wire ToggleUI ke SEMUA button bernama "Compost"/"Kompos" di luar panel
-        // (baik outer container maupun inner icon button)
+        // The HUD button opens the panel; closing is handled by the close control or Escape.
         foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             string n = b.name.ToLower();
-            if (n == "compost" || n == "kompos" || n == "opencompost" || n == "openkompos")
+            bool isNamedOpenButton = n == "compost" || n == "kompos" || n == "opencompost" || n == "openkompos";
+            if (b == openButton || isNamedOpenButton)
             {
                 bool isInsidePanel = compostPanel != null && b.transform.IsChildOf(compostPanel.transform);
                 if (!isInsidePanel)
                 {
                     b.onClick.RemoveListener(ToggleUI);
-                    b.onClick.AddListener(ToggleUI);
+                    b.onClick.RemoveListener(OpenUI);
+                    b.onClick.AddListener(OpenUI);
                     if (openButton == null) openButton = b;
                 }
             }
+        }
+    }
+
+    private void BindCloseControls()
+    {
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+        {
+            if (string.Equals(child.name, "tutup kompos", StringComparison.OrdinalIgnoreCase))
+            {
+                closeButtonContainer = child.gameObject;
+                break;
+            }
+        }
+
+        if (closeButtonContainer == null)
+            return;
+
+        foreach (Button button in closeButtonContainer.GetComponentsInChildren<Button>(true))
+        {
+            button.onClick.RemoveListener(CloseUI);
+            button.onClick.AddListener(CloseUI);
         }
     }
 
